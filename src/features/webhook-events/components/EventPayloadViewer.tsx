@@ -1,3 +1,5 @@
+import { ScrollArea } from "@/components/ui/scroll-area";
+
 type EventPayloadViewerProps = {
   bodyParsed: unknown | null;
   bodyRaw: string;
@@ -9,5 +11,11 @@ export const EventPayloadViewer = ({
 }: EventPayloadViewerProps) => {
   const content = bodyParsed ? JSON.stringify(bodyParsed, null, 2) : bodyRaw;
 
-  return <pre className="code-block">{content}</pre>;
+  return (
+    <ScrollArea className="max-h-[32rem] rounded-[1.5rem] border border-border/70 bg-background/60">
+      <pre className="m-0 overflow-x-auto p-4 text-sm leading-7 text-foreground">
+        {content}
+      </pre>
+    </ScrollArea>
+  );
 };

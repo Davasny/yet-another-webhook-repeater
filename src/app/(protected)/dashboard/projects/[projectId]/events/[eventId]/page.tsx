@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PageHeader } from "@/components/shell/PageHeader";
+import { Button } from "@/components/ui/button";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
 import { getProjectById } from "@/features/projects/lib/get-project-by-id";
@@ -37,13 +39,20 @@ const ProjectEventDetailPage = async ({
   }
 
   return (
-    <main className="stack-lg">
-      <div className="stack-sm">
-        <Link href={`/dashboard/projects/${project.id}/events`}>
-          Back to events
-        </Link>
-        <h1>Event {routeParams.eventId}</h1>
-      </div>
+    <main className="flex flex-col gap-6">
+      <PageHeader
+        actions={
+          <Button asChild variant="outline">
+            <Link href={`/dashboard/projects/${project.id}/events`}>
+              Back to events
+            </Link>
+          </Button>
+        }
+        badge="Event forensics"
+        description="Inspect the request body, replay targets, and every delivery attempt for this specific captured event."
+        eyebrow={project.name}
+        title={`Event ${routeParams.eventId}`}
+      />
       <WebhookEventDetail
         eventId={routeParams.eventId}
         projectId={project.id}

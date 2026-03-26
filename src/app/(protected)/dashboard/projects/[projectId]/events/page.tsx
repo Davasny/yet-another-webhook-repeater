@@ -1,6 +1,10 @@
+import { Settings } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PageHeader } from "@/components/shell/PageHeader";
+import { ProjectTabs } from "@/components/shell/ProjectTabs";
+import { Button } from "@/components/ui/button";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
 import { getProjectById } from "@/features/projects/lib/get-project-by-id";
@@ -34,11 +38,24 @@ const ProjectEventsPage = async ({ params }: ProjectEventsPageProps) => {
   }
 
   return (
-    <main className="stack-lg">
-      <div className="stack-sm">
-        <Link href={`/dashboard/projects/${project.id}`}>Back to project</Link>
-        <h1>{project.name} events</h1>
-      </div>
+    <main className="flex flex-col gap-6">
+      <PageHeader
+        actions={
+          <>
+            <Button asChild size="icon" variant="outline">
+              <Link href={`/dashboard/projects/${project.id}/settings`}>
+                <Settings />
+                <span className="sr-only">Project settings</span>
+              </Link>
+            </Button>
+            <ProjectTabs projectId={project.id} />
+          </>
+        }
+        badge="Event explorer"
+        description="Browse captured requests in a calmer timeline with live updates, payload previews, and direct access to event forensics."
+        eyebrow="Live traffic"
+        title={`${project.name} events`}
+      />
       <WebhookEventList projectId={project.id} />
     </main>
   );

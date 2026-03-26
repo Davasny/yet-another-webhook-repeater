@@ -3,6 +3,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   type CreateProjectInput,
   createProjectInputSchema,
@@ -39,30 +57,39 @@ export const CreateProjectForm = () => {
   });
 
   return (
-    <form className="card stack" onSubmit={handleSubmit}>
-      <div className="stack-sm">
-        <h2>Create project</h2>
-        <p>Provision a stable ingest endpoint for a new webhook source.</p>
-      </div>
-      <label className="stack-xs" htmlFor="project-name">
-        <span>Name</span>
-        <input
-          className="input"
-          id="project-name"
-          type="text"
-          {...form.register("name")}
-        />
-      </label>
-      {form.formState.errors.name?.message ? (
-        <p className="error-text">{form.formState.errors.name.message}</p>
-      ) : null}
-      <button
-        className="button"
-        disabled={createProject.isPending}
-        type="submit"
-      >
-        {createProject.isPending ? "Creating..." : "Create project"}
-      </button>
-    </form>
+    <Card>
+      <CardHeader>
+        <CardTitle>Create project</CardTitle>
+        <CardDescription>
+          Provision a stable ingest endpoint for a new webhook source.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Stripe billing"
+                      type="text"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button disabled={createProject.isPending} type="submit">
+              {createProject.isPending ? "Creating..." : "Create project"}
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
   );
 };

@@ -1,8 +1,18 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, RadioTower } from "lucide-react";
 import Link from "next/link";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { getProjectIngestUrl } from "@/features/projects/lib/get-project-ingest-url";
 import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
 
@@ -12,38 +22,71 @@ export const ProjectList = () => {
 
   if (!projects.data) {
     return (
-      <div className="card stack">
-        <h2>Projects</h2>
-        <p>Loading projects...</p>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Projects</CardTitle>
+          <CardDescription>Loading projects...</CardDescription>
+        </CardHeader>
+      </Card>
     );
   }
 
   return (
-    <div className="card stack">
-      <div className="stack-sm">
-        <h2>Projects</h2>
-        <p>Each project keeps a stable public ingest URL.</p>
-      </div>
-      {projects.data.length === 0 ? (
-        <p>No projects yet.</p>
-      ) : (
-        <div className="stack-sm">
-          {projects.data.map((project) => {
-            return (
-              <div className="card stack-sm" key={project.id}>
-                <div className="stack-xs">
-                  <strong>{project.name}</strong>
-                  <span>{getProjectIngestUrl(project.projectKey)}</span>
-                </div>
-                <Link href={`/dashboard/projects/${project.id}`}>
-                  Open project
-                </Link>
-              </div>
-            );
-          })}
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-2">
+            <CardTitle>Project registry</CardTitle>
+            <CardDescription>
+              Each project keeps a stable public ingest URL.
+            </CardDescription>
+          </div>
+          <Badge variant="secondary">
+            {projects.data.length}{" "}
+            {projects.data.length === 1 ? "project" : "projects"}
+          </Badge>
         </div>
-      )}
-    </div>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {projects.data.length === 0 ? (
+          <div className="rounded-[1.5rem] border border-dashed border-border/80 bg-background/40 p-6 text-sm text-muted-foreground">
+            No projects yet.
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {projects.data.map((project) => {
+              return (
+                <div
+                  className="rounded-[1.5rem] border border-border/70 bg-background/40 p-4"
+                  key={project.id}
+                >
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                          <RadioTower className="size-4" />
+                        </div>
+                        <strong className="text-lg text-foreground">
+                          {project.name}
+                        </strong>
+                      </div>
+                      <span className="truncate text-sm text-muted-foreground">
+                        {getProjectIngestUrl(project.projectKey)}
+                      </span>
+                    </div>
+                    <Button asChild className="sm:shrink-0" variant="outline">
+                      <Link href={`/dashboard/projects/${project.id}`}>
+                        Open project
+                        <ArrowRight />
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 };

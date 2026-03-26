@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { DashboardNavigation } from "@/components/shell/DashboardNavigation";
 import { SignOutButton } from "@/features/auth/components/SignOutButton";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
@@ -12,16 +13,18 @@ const ProtectedLayout = async ({ children }: { children: ReactNode }) => {
   );
 
   return (
-    <div className="protected-layout stack-lg">
-      <header className="card row-between wrap-gap">
-        <div className="stack-xs">
-          <strong>{session.user.name}</strong>
-          <span>{session.user.email}</span>
-          <span>{currentOrganization.organization?.name}</span>
-        </div>
-        <SignOutButton />
-      </header>
-      {children}
+    <div className="min-h-screen px-4 py-4 sm:px-6 sm:py-6">
+      <div className="mx-auto flex max-w-[96rem] flex-col gap-4 lg:flex-row lg:gap-6">
+        <DashboardNavigation
+          organizationName={
+            currentOrganization.organization?.name ?? "No organization"
+          }
+          signOutAction={<SignOutButton />}
+          userEmail={session.user.email}
+          userName={session.user.name}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-6">{children}</div>
+      </div>
     </div>
   );
 };

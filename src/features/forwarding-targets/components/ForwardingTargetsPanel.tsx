@@ -1,22 +1,178 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { FormEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
 
 type ForwardingTargetsPanelProps = {
   projectId: string;
 };
 
-const readString = (formData: FormData, field: string) => {
-  const value = formData.get(field);
+const createForwardingTargetFormSchema = z.object({
+  name: z.string().trim().min(2),
+  url: z.string().trim().url(),
+});
 
-  return typeof value === "string" ? value.trim() : "";
-};
+type CreateForwardingTargetFormValues = z.infer<
+  typeof createForwardingTargetFormSchema
+>;
+
+const updateForwardingTargetFormSchema = z.object({
+  enabled: z.boolean(),
+  name: z.string().trim().min(2),
+  url: z.string().trim().url(),
+});
+
+type UpdateForwardingTargetFormValues = z.infer<
+  typeof updateForwardingTargetFormSchema
+>;
 
 const MutationError = ({ children }: { children: ReactNode }) => {
-  return children ? <p className="error-text">{children}</p> : null;
+  return children ? (
+    <p className="text-sm font-medium text-destructive">{children}</p>
+  ) : null;
+};
+
+type ForwardingTargetCardProps = {
+  isDeleting: boolean;
+  isSaving: boolean;
+  onDelete: () => void;
+  onSave: (values: UpdateForwardingTargetFormValues) => Promise<void>;
+  target: {
+    enabled: boolean;
+    id: string;
+    name: string;
+    url: string;
+  };
+};
+
+const ForwardingTargetCard = ({
+  isDeleting,
+  isSaving,
+  onDelete,
+  onSave,
+  target,
+}: ForwardingTargetCardProps) => {
+  const form = useForm<UpdateForwardingTargetFormValues>({
+    defaultValues: {
+      enabled: target.enabled,
+      name: target.name,
+      url: target.url,
+    },
+    resolver: zodResolver(updateForwardingTargetFormSchema),
+  });
+
+  const handleSubmit = form.handleSubmit(async (values) => {
+    await onSave(values);
+  });
+
+  return (
+    <Card className="border-border/70 bg-background/40">
+      <CardHeader>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <CardTitle className="text-xl">{target.name}</CardTitle>
+            <CardDescription>{target.url}</CardDescription>
+          </div>
+          <Badge variant={target.enabled ? "success" : "outline"}>
+            {target.enabled ? "Enabled" : "Disabled"}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input type="text" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="url"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Destination URL</FormLabel>
+                    <FormControl>
+                      <Input type="url" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="enabled"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-[1.25rem] border border-border/70 bg-background/60 p-4">
+                  <div className="flex flex-col gap-1">
+                    <FormLabel>Enabled</FormLabel>
+                    <p className="text-sm text-muted-foreground">
+                      Allow this target to receive new and replayed events.
+                    </p>
+                  </div>
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={(checked) =>
+                        field.onChange(Boolean(checked))
+                      }
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button disabled={isSaving} type="submit">
+                {isSaving ? "Saving..." : "Save target"}
+              </Button>
+              <Button
+                disabled={isDeleting}
+                onClick={onDelete}
+                type="button"
+                variant="secondary"
+              >
+                {isDeleting ? "Removing..." : "Delete target"}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
 };
 
 export const ForwardingTargetsPanel = ({
@@ -24,6 +180,13 @@ export const ForwardingTargetsPanel = ({
 }: ForwardingTargetsPanelProps) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const createForm = useForm<CreateForwardingTargetFormValues>({
+    defaultValues: {
+      name: "",
+      url: "",
+    },
+    resolver: zodResolver(createForwardingTargetFormSchema),
+  });
   const targets = useQuery(
     trpc.forwardingTargets.listByProject.queryOptions({
       projectId,
@@ -51,156 +214,109 @@ export const ForwardingTargetsPanel = ({
     }),
   );
 
-  const handleCreateSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-
+  const handleCreateSubmit = createForm.handleSubmit(async (values) => {
     await createTarget.mutateAsync({
+      name: values.name,
       projectId,
-      name: readString(formData, "name"),
-      url: readString(formData, "url"),
+      url: values.url,
     });
 
-    form.reset();
-  };
-
-  const handleUpdateSubmit =
-    (targetId: string) => async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-
-      const formData = new FormData(event.currentTarget);
-
-      await updateTarget.mutateAsync({
-        projectId,
-        targetId,
-        name: readString(formData, "name"),
-        url: readString(formData, "url"),
-        enabled: formData.get("enabled") === "on",
-      });
-    };
+    createForm.reset({
+      name: "",
+      url: "",
+    });
+  });
 
   return (
-    <div className="card stack">
-      <div className="stack-sm">
-        <h2>Forwarding targets</h2>
-        <p>Enabled targets receive new events asynchronously after capture.</p>
-      </div>
-      <form className="stack" onSubmit={handleCreateSubmit}>
-        <div className="inline-form-grid">
-          <label className="stack-xs" htmlFor="forwarding-target-name">
-            <span>Name</span>
-            <input
-              className="input"
-              id="forwarding-target-name"
-              name="name"
-              placeholder="Local receiver"
-              required
-              type="text"
-            />
-          </label>
-          <label className="stack-xs" htmlFor="forwarding-target-url">
-            <span>Destination URL</span>
-            <input
-              className="input"
-              id="forwarding-target-url"
-              name="url"
-              placeholder="https://example.com/webhook"
-              required
-              type="url"
-            />
-          </label>
-        </div>
-        <button
-          className="button"
-          disabled={createTarget.isPending}
-          type="submit"
-        >
-          {createTarget.isPending ? "Adding..." : "Add target"}
-        </button>
-        <MutationError>{createTarget.error?.message}</MutationError>
-      </form>
-      <div className="stack-sm">
-        {targets.isPending ? <p>Loading targets...</p> : null}
-        {targets.data?.length === 0 ? (
-          <p>No forwarding targets configured yet.</p>
-        ) : null}
-        {targets.data?.map((target) => (
-          <form
-            className="card stack-sm list-divider"
-            key={target.id}
-            onSubmit={handleUpdateSubmit(target.id)}
-          >
-            <div className="row-between wrap-gap">
-              <strong>{target.name}</strong>
-              <span
-                className={`status-pill status-${target.enabled ? "success" : "muted"}`}
-              >
-                {target.enabled ? "enabled" : "disabled"}
-              </span>
-            </div>
-            <div className="inline-form-grid">
-              <label className="stack-xs">
-                <span>Name</span>
-                <input
-                  className="input"
-                  defaultValue={target.name}
-                  name="name"
-                  required
-                  type="text"
-                />
-              </label>
-              <label className="stack-xs">
-                <span>Destination URL</span>
-                <input
-                  className="input"
-                  defaultValue={target.url}
-                  name="url"
-                  required
-                  type="url"
-                />
-              </label>
-            </div>
-            <label
-              className="row-between wrap-gap"
-              htmlFor={`target-enabled-${target.id}`}
-            >
-              <span>Enabled</span>
-              <input
-                defaultChecked={target.enabled}
-                id={`target-enabled-${target.id}`}
-                name="enabled"
-                type="checkbox"
+    <Card>
+      <CardHeader>
+        <CardTitle>Forwarding targets</CardTitle>
+        <CardDescription>
+          Enabled targets receive new events asynchronously after capture.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
+        <Form {...createForm}>
+          <form className="flex flex-col gap-4" onSubmit={handleCreateSubmit}>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <FormField
+                control={createForm.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Local receiver"
+                        type="text"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </label>
-            <div className="row-between wrap-gap">
-              <button
-                className="button"
-                disabled={updateTarget.isPending}
-                type="submit"
-              >
-                {updateTarget.isPending ? "Saving..." : "Save target"}
-              </button>
-              <button
-                className="button button-secondary"
-                disabled={deleteTarget.isPending}
-                onClick={() =>
-                  deleteTarget.mutate({
-                    projectId,
-                    targetId: target.id,
-                  })
-                }
-                type="button"
-              >
-                {deleteTarget.isPending ? "Removing..." : "Delete target"}
-              </button>
+              <FormField
+                control={createForm.control}
+                name="url"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Destination URL</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="https://example.com/webhook"
+                        type="url"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
+            <Button disabled={createTarget.isPending} type="submit">
+              {createTarget.isPending ? "Adding..." : "Add target"}
+            </Button>
+            <MutationError>{createTarget.error?.message}</MutationError>
           </form>
-        ))}
-        <MutationError>{updateTarget.error?.message}</MutationError>
-        <MutationError>{deleteTarget.error?.message}</MutationError>
-      </div>
-    </div>
+        </Form>
+
+        <div className="flex flex-col gap-4">
+          {targets.isPending ? (
+            <p className="text-sm text-muted-foreground">Loading targets...</p>
+          ) : null}
+          {targets.data?.length === 0 ? (
+            <div className="rounded-[1.5rem] border border-dashed border-border/80 bg-background/40 p-6 text-sm text-muted-foreground">
+              No forwarding targets configured yet.
+            </div>
+          ) : null}
+          {targets.data?.map((target) => (
+            <ForwardingTargetCard
+              isDeleting={deleteTarget.isPending}
+              isSaving={updateTarget.isPending}
+              key={target.id}
+              onDelete={() =>
+                deleteTarget.mutate({
+                  projectId,
+                  targetId: target.id,
+                })
+              }
+              onSave={async (values) => {
+                await updateTarget.mutateAsync({
+                  enabled: values.enabled,
+                  name: values.name,
+                  projectId,
+                  targetId: target.id,
+                  url: values.url,
+                });
+              }}
+              target={target}
+            />
+          ))}
+          <MutationError>{updateTarget.error?.message}</MutationError>
+          <MutationError>{deleteTarget.error?.message}</MutationError>
+        </div>
+      </CardContent>
+    </Card>
   );
 };

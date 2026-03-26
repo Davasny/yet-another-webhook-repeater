@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import type { ProjectRealtimeStatus } from "@/features/realtime/hooks/use-project-realtime-stream";
 
 const statusLabelByState: Record<ProjectRealtimeStatus, string> = {
@@ -9,11 +10,14 @@ const statusLabelByState: Record<ProjectRealtimeStatus, string> = {
   reconnecting: "Live reconnecting",
 };
 
-const statusToneByState: Record<ProjectRealtimeStatus, string> = {
-  closed: "muted",
-  connecting: "muted",
+const statusToneByState: Record<
+  ProjectRealtimeStatus,
+  "outline" | "secondary" | "success"
+> = {
+  closed: "outline",
+  connecting: "secondary",
   open: "success",
-  reconnecting: "muted",
+  reconnecting: "secondary",
 };
 
 export const RealtimeStatusPill = ({
@@ -22,8 +26,8 @@ export const RealtimeStatusPill = ({
   status: ProjectRealtimeStatus;
 }) => {
   return (
-    <span className={`status-pill status-${statusToneByState[status]}`}>
+    <Badge variant={statusToneByState[status]}>
       {statusLabelByState[status]}
-    </span>
+    </Badge>
   );
 };

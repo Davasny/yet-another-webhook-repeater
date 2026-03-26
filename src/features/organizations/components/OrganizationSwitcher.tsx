@@ -2,6 +2,15 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
 
 export const OrganizationSwitcher = () => {
@@ -17,41 +26,65 @@ export const OrganizationSwitcher = () => {
   );
 
   if (!organizations.data) {
-    return <p>Loading organizations...</p>;
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Organizations</CardTitle>
+          <CardDescription>Loading organizations...</CardDescription>
+        </CardHeader>
+      </Card>
+    );
   }
 
   return (
-    <div className="card stack">
-      <div className="stack-sm">
-        <h2>Organizations</h2>
-        <p>Switch the active organization for future app actions.</p>
-      </div>
-      <div className="stack-sm">
+    <Card>
+      <CardHeader>
+        <CardTitle>Organizations</CardTitle>
+        <CardDescription>
+          Switch the active organization for future app actions.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
         {organizations.data.map((organization) => {
           return (
-            <button
-              className={
-                organization.isCurrent ? "button" : "button button-secondary"
-              }
-              disabled={
-                setCurrentOrganization.isPending || organization.isCurrent
-              }
+            <div
+              className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-border/70 bg-background/40 p-3"
               key={organization.id}
-              onClick={() =>
-                setCurrentOrganization.mutate({
-                  organizationId: organization.id,
-                })
-              }
-              type="button"
             >
-              {organization.name} · {organization.role}
-            </button>
+              <div className="flex flex-col gap-1">
+                <span className="font-medium text-foreground">
+                  {organization.name}
+                </span>
+                <span className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+                  {organization.role}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {organization.isCurrent ? <Badge>Current</Badge> : null}
+                <Button
+                  disabled={
+                    setCurrentOrganization.isPending || organization.isCurrent
+                  }
+                  onClick={() =>
+                    setCurrentOrganization.mutate({
+                      organizationId: organization.id,
+                    })
+                  }
+                  type="button"
+                  variant={organization.isCurrent ? "secondary" : "outline"}
+                >
+                  {organization.isCurrent ? "Active" : "Switch"}
+                </Button>
+              </div>
+            </div>
           );
         })}
-      </div>
-      {setCurrentOrganization.error ? (
-        <p className="error-text">{setCurrentOrganization.error.message}</p>
-      ) : null}
-    </div>
+        {setCurrentOrganization.error ? (
+          <p className="text-sm font-medium text-destructive">
+            {setCurrentOrganization.error.message}
+          </p>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 };

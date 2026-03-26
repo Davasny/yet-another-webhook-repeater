@@ -1,7 +1,33 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type CliDeviceApprovalFormProps = {
   defaultOrganizationId: string;
@@ -19,21 +45,27 @@ export const CliDeviceApprovalForm = ({
   userCode,
 }: CliDeviceApprovalFormProps) => {
   const router = useRouter();
-  const [organizationId, setOrganizationId] = useState(defaultOrganizationId);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const selectedMembership = useMemo(() => {
-    return memberships.find(
-      (membership) => membership.organizationId === organizationId,
-    );
-  }, [memberships, organizationId]);
+  const form = useForm<{ organizationId: string }>({
+    defaultValues: {
+      organizationId: defaultOrganizationId,
+    },
+  });
+  const organizationId = form.watch("organizationId");
+  const selectedMembership = memberships.find((membership) => {
+    return membership.organizationId === organizationId;
+  });
 
-  const handleSubmit = async () => {
+  const handleSubmit = form.handleSubmit(async (values) => {
     setIsSubmitting(true);
     setError(null);
 
     const response = await fetch("/api/cli/device/approve", {
-      body: JSON.stringify({ organizationId, userCode }),
+      body: JSON.stringify({
+        organizationId: values.organizationId,
+        userCode,
+      }),
       headers: {
         "content-type": "application/json",
       },
@@ -51,54 +83,64 @@ export const CliDeviceApprovalForm = ({
     }
 
     router.refresh();
-  };
+  });
 
   return (
-    <div className="card stack">
-      <div className="stack-sm">
-        <h1>Authorize CLI device</h1>
-        <p>
+    <Card>
+      <CardHeader>
+        <CardTitle>Authorize CLI device</CardTitle>
+        <CardDescription>
           Grant this waiting CLI session access to one organization so it can
           subscribe to project events.
-        </p>
-        <p className="text-muted">
+        </CardDescription>
+        <p className="text-sm leading-7 text-muted-foreground">
           This approval uses the GitHub account currently signed into the web
           app.
         </p>
-      </div>
-      <label className="stack-xs" htmlFor="organizationId">
-        <span>Organization</span>
-        <select
-          className="input"
-          id="organizationId"
-          onChange={(event) => setOrganizationId(event.target.value)}
-          value={organizationId}
-        >
-          {memberships.map((membership) => {
-            return (
-              <option
-                key={membership.organizationId}
-                value={membership.organizationId}
-              >
-                {membership.organizationName}
-              </option>
-            );
-          })}
-        </select>
-      </label>
-      <div className="stack-xs text-muted">
-        <span>User code: {userCode}</span>
-        <span>Role: {selectedMembership?.role ?? "member"}</span>
-      </div>
-      {error ? <p className="error-text">{error}</p> : null}
-      <button
-        className="button"
-        disabled={isSubmitting}
-        onClick={handleSubmit}
-        type="button"
-      >
-        {isSubmitting ? "Authorizing..." : "Authorize device"}
-      </button>
-    </div>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+            <FormField
+              control={form.control}
+              name="organizationId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Organization</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select an organization" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {memberships.map((membership) => (
+                        <SelectItem
+                          key={membership.organizationId}
+                          value={membership.organizationId}
+                        >
+                          {membership.organizationName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    User code: {userCode} · Role:{" "}
+                    {selectedMembership?.role ?? "member"}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {error ? (
+              <p className="text-sm font-medium text-destructive">{error}</p>
+            ) : null}
+            <Button disabled={isSubmitting} type="submit">
+              {isSubmitting ? "Authorizing..." : "Authorize device"}
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
   );
 };

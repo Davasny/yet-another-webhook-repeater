@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { PublicSpotlight } from "@/components/shell/PublicSpotlight";
 import { GitHubAuthCard } from "@/features/auth/components/GitHubAuthCard";
 import { getSession } from "@/features/auth/lib/get-session";
 
@@ -19,17 +20,25 @@ const SignInPage = async ({ searchParams }: SignInPageProps) => {
   }
 
   return (
-    <main className="centered-page">
-      <GitHubAuthCard
-        alternateHref={
-          redirectTo === "/dashboard"
-            ? "/sign-up"
-            : `/sign-up?next=${encodeURIComponent(redirectTo)}`
+    <main>
+      <PublicSpotlight
+        actions={
+          <GitHubAuthCard
+            alternateHref={
+              redirectTo === "/dashboard"
+                ? "/sign-up"
+                : `/sign-up?next=${encodeURIComponent(redirectTo)}`
+            }
+            alternateLabel="Need a GitHub-backed account?"
+            description="Access your organizations, inspect deliveries, and approve CLI device requests from one focused workspace."
+            redirectTo={redirectTo}
+            title="Sign in with GitHub"
+          />
         }
-        alternateLabel="Need a GitHub-backed account?"
-        description="Access your organizations and approve CLI device requests with your GitHub session."
-        redirectTo={redirectTo}
-        title="Sign in with GitHub"
+        badge="Session gateway"
+        description="Your browser becomes the control plane for projects, replay approvals, and organization-aware routing."
+        kicker="Secure access"
+        title="Get into the panel with one trusted GitHub identity."
       />
     </main>
   );
