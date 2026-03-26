@@ -10,9 +10,6 @@ const DashboardPage = () => {
       <PageHeader
         actions={
           <>
-            <Button asChild variant="outline">
-              <Link href="/cli/device">CLI approvals</Link>
-            </Button>
             <Button asChild>
               <Link href="#projects">Open projects</Link>
             </Button>

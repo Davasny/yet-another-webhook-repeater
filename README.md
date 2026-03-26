@@ -81,8 +81,6 @@ GitHub OAuth setup uses `${BETTER_AUTH_URL}/api/auth/callback/github` as the Bet
 ## Current app surface
 
 - `/`: public landing page
-- `/sign-in`: GitHub OAuth entrypoint for browser auth
-- `/sign-up`: GitHub OAuth onboarding entrypoint
 - `/dashboard`: protected app shell with current organization context
 - `/projects/:projectId`: project settings and stable webhook URL
 - `/projects/:projectId/events`: project-scoped event explorer

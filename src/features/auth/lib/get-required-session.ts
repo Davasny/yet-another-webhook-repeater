@@ -6,7 +6,7 @@ export const getRequiredSession = async () => {
   const session = await getSession();
 
   if (!session) {
-    redirect("/sign-in");
+    redirect("/");
   }
 
   return session;

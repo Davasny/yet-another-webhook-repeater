@@ -52,7 +52,7 @@ const CliDevicePage = async ({ searchParams }: CliDevicePageProps) => {
 
   if (!session) {
     redirect(
-      `/sign-in?next=${encodeURIComponent(`/cli/device?userCode=${userCode}`)}`,
+      `/?next=${encodeURIComponent(`/cli/device?userCode=${userCode}`)}`,
     );
   }
 

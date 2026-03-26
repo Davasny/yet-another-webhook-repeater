@@ -1,7 +1,5 @@
-import Link from "next/link";
-
+import { redirect } from "next/navigation";
 import { PublicSpotlight } from "@/components/shell/PublicSpotlight";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -9,21 +7,30 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { GitHubLoginButton } from "@/features/auth/components/GitHubLoginButton";
+import { getSession } from "@/features/auth/lib/get-session";
 
-const HomePage = () => {
+type HomePageProps = {
+  searchParams: Promise<{
+    next?: string;
+  }>;
+};
+
+const HomePage = async ({ searchParams }: HomePageProps) => {
+  const params = await searchParams;
+  const redirectTo = params.next?.startsWith("/") ? params.next : "/dashboard";
+  const session = await getSession();
+
+  if (session) {
+    redirect(redirectTo);
+  }
+
   return (
     <main>
       <PublicSpotlight
         actions={
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href="/sign-in">Open dashboard</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/cli/device">Approve CLI device</Link>
-              </Button>
-            </div>
+            <GitHubLoginButton redirectTo={redirectTo} />
             <div className="grid gap-4 sm:grid-cols-3">
               <Card>
                 <CardHeader>
