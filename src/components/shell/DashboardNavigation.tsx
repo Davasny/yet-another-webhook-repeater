@@ -22,6 +22,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { OrganizationSidebarSwitcher } from "@/features/organizations/components/OrganizationSidebarSwitcher";
+import { ProjectSidebarList } from "@/features/projects/components/ProjectSidebarList";
 import { cn } from "@/lib/utils";
 
 type DashboardNavigationProps = {
@@ -36,7 +37,7 @@ const navigationItems = [
     href: "/dashboard",
     icon: LayoutDashboard,
     label: "Dashboard",
-    match: /^\/dashboard(?:$|\/projects)/,
+    match: /^\/dashboard(?:$|\/)/,
   },
 ];
 
@@ -53,21 +54,21 @@ const NavigationContent = ({
   userName,
 }: DashboardNavigationProps & { pathname: string }) => {
   return (
-    <div className="flex h-full flex-col border-border bg-sidebar lg:p-4">
+    <div className="flex h-full flex-col border-border bg-sidebar">
       {/* Top: Organization */}
-      <div className="border-b border-border p-4 lg:pb-4">
+      <div className="border-b border-border p-3">
         <OrganizationSidebarSwitcher />
       </div>
 
       {/* Middle: Navigation */}
-      <nav className="flex flex-col gap-1 p-4 lg:gap-1">
+      <nav className="flex flex-col gap-3 p-3 lg:gap-3">
         {navigationItems.map((item) => {
           const isActive = item.match.test(pathname);
 
           return (
             <Link
               className={cn(
-                "group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition",
+                "group flex items-center gap-3 rounded-md px-2.5 py-2 text-sm font-medium transition",
                 isActive
                   ? "border-l-2 border-l-primary bg-primary/10 text-primary"
                   : "text-muted-foreground hover:border-l-2 hover:border-l-border hover:bg-accent hover:text-foreground",
@@ -80,15 +81,17 @@ const NavigationContent = ({
             </Link>
           );
         })}
+
+        <ProjectSidebarList pathname={pathname} />
       </nav>
 
       {/* Bottom: User */}
-      <div className="mt-auto border-t border-border p-4">
+      <div className="mt-auto border-t border-border p-3">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition hover:bg-accent"
+              className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition hover:bg-accent"
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
                 {initialsFromName(userName)}

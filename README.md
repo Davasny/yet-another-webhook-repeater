@@ -84,7 +84,7 @@ GitHub OAuth setup uses `${BETTER_AUTH_URL}/api/auth/callback/github` as the Bet
 - `/sign-in`: GitHub OAuth entrypoint for browser auth
 - `/sign-up`: GitHub OAuth onboarding entrypoint
 - `/dashboard`: protected app shell with current organization context
-- `/dashboard/projects/:projectId`: project settings and stable webhook URL
-- `/dashboard/projects/:projectId/events`: project-scoped event explorer
-- `/dashboard/projects/:projectId/events/:eventId`: event detail view
+- `/projects/:projectId`: project settings and stable webhook URL
+- `/projects/:projectId/events`: project-scoped event explorer
+- `/projects/:projectId/events/:eventId`: event detail view
 - `/api/ingest/:projectKey`: public webhook capture endpoint with canonical event storage

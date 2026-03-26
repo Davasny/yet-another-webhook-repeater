@@ -43,7 +43,7 @@ export const WebhookEventListItem = ({
         </pre>
         <div className="flex justify-end">
           <Button asChild size="sm" variant="outline">
-            <Link href={`/dashboard/projects/${projectId}/events/${eventId}`}>
+            <Link href={`/projects/${projectId}/events/${eventId}`}>
               Inspect
               <ArrowRight className="size-3.5" />
             </Link>

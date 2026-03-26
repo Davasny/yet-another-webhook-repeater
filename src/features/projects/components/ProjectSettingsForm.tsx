@@ -138,7 +138,7 @@ export const ProjectSettingsForm = ({
                 <CardTitle>Webhook endpoint</CardTitle>
               </div>
               <Button asChild size="sm" variant="outline">
-                <Link href={`/dashboard/projects/${projectId}/events`}>
+                <Link href={`/projects/${projectId}/events`}>
                   Open event explorer
                   <ExternalLink />
                 </Link>

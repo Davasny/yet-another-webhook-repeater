@@ -43,7 +43,7 @@ const ProjectOverviewPage = async ({ params }: ProjectOverviewPageProps) => {
       <PageHeader
         actions={
           <Button asChild size="icon" variant="outline">
-            <Link href={`/dashboard/projects/${project.id}/settings`}>
+            <Link href={`/projects/${project.id}/settings`}>
               <Settings />
               <span className="sr-only">Project settings</span>
             </Link>

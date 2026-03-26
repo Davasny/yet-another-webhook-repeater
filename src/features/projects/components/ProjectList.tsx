@@ -66,7 +66,7 @@ export const ProjectList = () => {
                   size="sm"
                   variant="outline"
                 >
-                  <Link href={`/dashboard/projects/${project.id}`}>
+                  <Link href={`/projects/${project.id}`}>
                     Open
                     <ArrowRight className="size-3.5" />
                   </Link>

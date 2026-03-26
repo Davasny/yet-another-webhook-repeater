@@ -1,21 +1,21 @@
+import { Settings } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/shell/PageHeader";
+import { Button } from "@/components/ui/button";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
 import { getProjectById } from "@/features/projects/lib/get-project-by-id";
-import { WebhookEventDetail } from "@/features/webhook-events/components/WebhookEventDetail";
+import { WebhookEventList } from "@/features/webhook-events/components/WebhookEventList";
 
-type ProjectEventDetailPageProps = {
+type ProjectEventsPageProps = {
   params: Promise<{
-    eventId: string;
     projectId: string;
   }>;
 };
 
-const ProjectEventDetailPage = async ({
-  params,
-}: ProjectEventDetailPageProps) => {
+const ProjectEventsPage = async ({ params }: ProjectEventsPageProps) => {
   const routeParams = await params;
   const session = await getRequiredSession();
   const currentOrganization = await resolveCurrentOrganizationFromRequest(
@@ -39,24 +39,27 @@ const ProjectEventDetailPage = async ({
   return (
     <main className="flex flex-col gap-6">
       <PageHeader
-        actions={null}
-        badge="Event forensics"
+        actions={
+          <Button asChild size="icon" variant="outline">
+            <Link href={`/projects/${project.id}/settings`}>
+              <Settings />
+              <span className="sr-only">Project settings</span>
+            </Link>
+          </Button>
+        }
+        badge="Event explorer"
         breadcrumbItems={[
           { href: "/dashboard", label: "Dashboard" },
-          { href: `/dashboard/projects/${project.id}`, label: project.name },
-          { href: `/dashboard/projects/${project.id}/events`, label: "Events" },
-          { label: `Event ${routeParams.eventId}` },
+          { href: `/projects/${project.id}`, label: project.name },
+          { label: "Events" },
         ]}
-        description="Inspect the request body, replay targets, and every delivery attempt for this specific captured event."
-        eyebrow={project.name}
-        title={`Event ${routeParams.eventId}`}
+        description="Browse captured requests in a calmer timeline with live updates, payload previews, and direct access to event forensics."
+        eyebrow="Live traffic"
+        title={`${project.name} events`}
       />
-      <WebhookEventDetail
-        eventId={routeParams.eventId}
-        projectId={project.id}
-      />
+      <WebhookEventList projectId={project.id} />
     </main>
   );
 };
 
-export default ProjectEventDetailPage;
+export default ProjectEventsPage;
