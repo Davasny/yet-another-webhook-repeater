@@ -64,37 +64,27 @@ export const WebhookEventList = ({ projectId }: WebhookEventListProps) => {
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card className="border-primary/15 bg-primary/5">
-        <CardHeader>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-2">
-              <CardTitle>Captured events</CardTitle>
-              <CardDescription>
-                Live traffic appears here as requests land on this project.
-              </CardDescription>
-            </div>
-            <RealtimeStatusPill status={realtimeStatus} />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-sm text-muted-foreground">
-            {eventList.data.totalCount} total captured event
-            {eventList.data.totalCount === 1 ? "" : "s"}
-          </div>
-        </CardContent>
-      </Card>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h3 className="font-medium text-foreground">Captured events</h3>
+          <p className="text-sm text-muted-foreground">
+            {eventList.data.totalCount} total
+          </p>
+        </div>
+        <RealtimeStatusPill status={realtimeStatus} />
+      </div>
 
       {eventList.data.events.length === 0 ? (
         <Card>
-          <CardContent className="pt-6">
-            <div className="rounded-[1.5rem] border border-dashed border-border/80 bg-background/40 p-6 text-sm text-muted-foreground">
+          <CardContent className="py-8 text-center">
+            <p className="text-sm text-muted-foreground">
               No webhook events captured yet.
-            </div>
+            </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           {eventList.data.events.map((event) => (
             <WebhookEventListItem
               bodyPreview={event.bodyPreview}
@@ -110,27 +100,29 @@ export const WebhookEventList = ({ projectId }: WebhookEventListProps) => {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 rounded-[1.5rem] border border-border/70 bg-card/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-card p-3">
         <Button
           disabled={page === 1}
           onClick={() => setPage(page - 1)}
+          size="sm"
           type="button"
           variant="outline"
         >
-          <ChevronLeft />
-          Previous page
+          <ChevronLeft className="size-4" />
+          Prev
         </Button>
         <span className="text-sm text-muted-foreground">
-          Page {page} of {totalPages}
+          {page} / {totalPages}
         </span>
         <Button
           disabled={page >= totalPages}
           onClick={() => setPage(page + 1)}
+          size="sm"
           type="button"
           variant="outline"
         >
-          Next page
-          <ChevronRight />
+          Next
+          <ChevronRight className="size-4" />
         </Button>
       </div>
     </div>

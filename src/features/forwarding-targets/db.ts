@@ -1,4 +1,11 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 import { uuidv7 } from "uuidv7";
 
 import { organizationTable } from "@/features/organizations/db";
@@ -21,6 +28,7 @@ export const forwardingTargetTable = pgTable(
     name: text("name").notNull(),
     targetType: text("target_type").$type<ForwardingTargetType>().notNull(),
     url: text("url").notNull(),
+    maxAttempts: integer("max_attempts").default(3).notNull(),
     enabled: boolean("enabled").default(true).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()

@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { deliveryAttemptTable, deliveryTable } from "@/features/deliveries/db";
 import { forwardingTargetTable } from "@/features/forwarding-targets/db";
 import { replayRunTable } from "@/features/replay/db";
@@ -52,7 +52,7 @@ export const listEventDeliveries = async ({
         eq(forwardingTargetTable.projectId, projectId),
       ),
     )
-    .orderBy(asc(deliveryTable.createdAt));
+    .orderBy(desc(deliveryTable.createdAt));
 
   if (deliveries.length === 0) {
     return [];

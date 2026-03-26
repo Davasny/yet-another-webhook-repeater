@@ -7,6 +7,7 @@ import { deleteForwardingTargetInputSchema } from "@/features/forwarding-targets
 import { updateForwardingTargetInputSchema } from "@/features/forwarding-targets/schemas/update-forwarding-target-input-schema";
 import { getProjectById } from "@/features/projects/lib/get-project-by-id";
 import { projectIdInputSchema } from "@/features/projects/schemas/project-id-input-schema";
+import { listProjectRealtimeConnections } from "@/features/realtime/lib/project-realtime-broker";
 import { db } from "@/lib/db/client";
 import { createTrpcRouter, organizationProcedure } from "@/lib/trpc/trpc";
 
@@ -31,6 +32,7 @@ export const forwardingTargetsRouter = createTrpcRouter({
           id: forwardingTargetTable.id,
           name: forwardingTargetTable.name,
           url: forwardingTargetTable.url,
+          maxAttempts: forwardingTargetTable.maxAttempts,
           enabled: forwardingTargetTable.enabled,
           targetType: forwardingTargetTable.targetType,
           createdAt: forwardingTargetTable.createdAt,
@@ -44,6 +46,27 @@ export const forwardingTargetsRouter = createTrpcRouter({
           ),
         )
         .orderBy(asc(forwardingTargetTable.createdAt));
+    }),
+  listCliListenersByProject: organizationProcedure
+    .input(projectIdInputSchema)
+    .query(async ({ ctx, input }) => {
+      const project = await getProjectById(
+        input.projectId,
+        ctx.organization.id,
+      );
+
+      if (!project) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Project not found.",
+        });
+      }
+
+      return listProjectRealtimeConnections(input.projectId)
+        .filter((connection) => connection.source === "cli")
+        .sort((left, right) =>
+          left.connectedAt.localeCompare(right.connectedAt),
+        );
     }),
   create: organizationProcedure
     .input(createForwardingTargetInputSchema)
@@ -68,6 +91,7 @@ export const forwardingTargetsRouter = createTrpcRouter({
           name: input.name,
           targetType: "http",
           url: input.url,
+          maxAttempts: input.maxAttempts,
           enabled: true,
         })
         .returning();
@@ -94,6 +118,7 @@ export const forwardingTargetsRouter = createTrpcRouter({
         .set({
           name: input.name,
           url: input.url,
+          maxAttempts: input.maxAttempts,
           enabled: input.enabled,
         })
         .where(

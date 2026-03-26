@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/shell/PageHeader";
-import { Button } from "@/components/ui/button";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
 import { getProjectById } from "@/features/projects/lib/get-project-by-id";
@@ -41,14 +39,14 @@ const ProjectEventDetailPage = async ({
   return (
     <main className="flex flex-col gap-6">
       <PageHeader
-        actions={
-          <Button asChild variant="outline">
-            <Link href={`/dashboard/projects/${project.id}/events`}>
-              Back to events
-            </Link>
-          </Button>
-        }
+        actions={null}
         badge="Event forensics"
+        breadcrumbItems={[
+          { href: "/dashboard", label: "Dashboard" },
+          { href: `/dashboard/projects/${project.id}`, label: project.name },
+          { href: `/dashboard/projects/${project.id}/events`, label: "Events" },
+          { label: `Event ${routeParams.eventId}` },
+        ]}
         description="Inspect the request body, replay targets, and every delivery attempt for this specific captured event."
         eyebrow={project.name}
         title={`Event ${routeParams.eventId}`}

@@ -78,7 +78,8 @@ export const runLoginCommand = async (options: LoginOptions) => {
     await sleep(createResponse.intervalSeconds * 1000);
 
     try {
-      const response = await fetch(new URL("/api/cli/device/token", baseUrl), {
+      const tokenUrl = new URL("/api/cli/device/token", baseUrl);
+      const response = await fetch(tokenUrl, {
         body: JSON.stringify({
           deviceCode: createResponse.deviceCode,
         }),
@@ -97,7 +98,7 @@ export const runLoginCommand = async (options: LoginOptions) => {
 
       if (!response.ok) {
         throw new CliApiError(
-          `Request failed with status ${response.status}`,
+          `Request failed with status ${response.status} for ${tokenUrl.toString()}.`,
           response.status,
           payload,
         );

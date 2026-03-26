@@ -44,8 +44,8 @@ export const OrganizationSidebarSwitcher = () => {
 
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
+      <div className="flex flex-col gap-2 px-1">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">
           Organization
         </span>
         <Select
@@ -61,7 +61,7 @@ export const OrganizationSidebarSwitcher = () => {
           }}
           value={currentOrganization?.id}
         >
-          <SelectTrigger className="h-10 rounded-xl bg-background/60">
+          <SelectTrigger className="h-10 px-3.5">
             <div className="flex min-w-0 items-center gap-2">
               <Building2 className="size-4 text-muted-foreground" />
               <SelectValue placeholder="Choose organization" />

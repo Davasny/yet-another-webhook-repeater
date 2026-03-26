@@ -2,6 +2,7 @@ import { getRequestOrganizationAccess } from "@/features/auth/lib/get-request-or
 import { getProjectById } from "@/features/projects/lib/get-project-by-id";
 import {
   createStreamConnectedRealtimeEvent,
+  registerProjectRealtimeConnection,
   subscribeToProjectRealtime,
 } from "@/features/realtime/lib/project-realtime-broker";
 import {
@@ -17,6 +18,9 @@ const createJsonResponse = (body: Record<string, string>, status: number) => {
 export const handleProjectRealtimeRequest = async (request: Request) => {
   const url = new URL(request.url);
   const projectId = url.searchParams.get("projectId");
+  const source = url.searchParams.get("source") === "cli" ? "cli" : "web";
+  const forwardToParam = url.searchParams.get("forwardTo");
+  const forwardTo = source === "cli" && forwardToParam ? forwardToParam : null;
 
   if (!projectId) {
     return createJsonResponse({ message: "Project id is required." }, 400);
@@ -73,11 +77,17 @@ export const handleProjectRealtimeRequest = async (request: Request) => {
     },
     projectId: project.id,
   });
+  const unregisterConnection = registerProjectRealtimeConnection({
+    forwardTo,
+    projectId: project.id,
+    source,
+  });
 
   request.signal.addEventListener(
     "abort",
     () => {
       unsubscribe();
+      unregisterConnection();
       stream.close();
     },
     { once: true },

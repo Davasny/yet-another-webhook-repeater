@@ -1,0 +1,1 @@
+ALTER TABLE "forwarding_target" ADD COLUMN "max_attempts" integer DEFAULT 3 NOT NULL;

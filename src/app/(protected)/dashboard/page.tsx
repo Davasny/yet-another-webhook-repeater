@@ -19,6 +19,7 @@ const DashboardPage = () => {
           </>
         }
         badge="Live workspace"
+        breadcrumbItems={[{ href: "/dashboard", label: "Dashboard" }]}
         description="Jump straight into projects, inspect traffic, and manage webhook flows without dashboard filler."
         eyebrow="Overview"
         title="Webhook operations, redesigned"

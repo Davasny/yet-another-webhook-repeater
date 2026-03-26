@@ -8,6 +8,13 @@
       "when": 1774481482921,
       "tag": "0000_red_ulik",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1774521635624,
+      "tag": "0001_mysterious_madripoor",
+      "breakpoints": true
     }
   ]
 }

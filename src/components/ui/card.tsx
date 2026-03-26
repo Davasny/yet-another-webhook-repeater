@@ -9,7 +9,7 @@ export const Card = ({
   return (
     <div
       className={cn(
-        "rounded-[1.25rem] border border-border/70 bg-card/92 text-card-foreground shadow-sm backdrop-blur-md",
+        "rounded-md border border-border bg-card text-card-foreground",
         className,
       )}
       {...props}
@@ -22,7 +22,7 @@ export const CardHeader = ({
   ...props
 }: HTMLAttributes<HTMLDivElement>) => {
   return (
-    <div className={cn("flex flex-col gap-2 p-6", className)} {...props} />
+    <div className={cn("flex flex-col gap-1.5 p-5", className)} {...props} />
   );
 };
 
@@ -57,7 +57,7 @@ export const CardContent = ({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) => {
-  return <div className={cn("px-6 pb-6", className)} {...props} />;
+  return <div className={cn("px-5 pb-5", className)} {...props} />;
 };
 
 export const CardFooter = ({
@@ -66,7 +66,7 @@ export const CardFooter = ({
 }: HTMLAttributes<HTMLDivElement>) => {
   return (
     <div
-      className={cn("flex items-center gap-3 px-6 pb-6 pt-2", className)}
+      className={cn("flex items-center gap-3 px-5 pb-5 pt-0", className)}
       {...props}
     />
   );

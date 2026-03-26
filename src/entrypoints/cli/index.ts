@@ -33,6 +33,10 @@ program
     "Forward each received event to a local base URL",
   )
   .option("--port <port>", "Shortcut for forwarding to http://127.0.0.1:<port>")
+  .option(
+    "--attempts <count>",
+    "Max delivery attempts for the CLI forwarding target (1-5)",
+  )
   .action(runListenCommand);
 
 program

@@ -13,6 +13,7 @@ import {
 } from "@/features/realtime/types";
 
 type ListenOptions = {
+  attempts?: string;
   forwardTo?: string;
   port?: string;
   project?: string;
@@ -35,6 +36,13 @@ type CliEventResponse = {
   projectId: string;
   query: string;
   receivedAt: string;
+};
+
+type CliForwardingTargetRegistrationResponse = {
+  target: {
+    id: string;
+    url: string;
+  };
 };
 
 const filterForwardHeaders = (headers: Record<string, string>) => {
@@ -86,15 +94,22 @@ const resolveProject = async (
 const createEventSource = ({
   accessToken,
   baseUrl,
+  forwardTarget,
   projectId,
 }: {
   accessToken: string;
   baseUrl: string;
+  forwardTarget: string | null;
   projectId: string;
 }) => {
   const realtimeUrl = new URL(createCliApiUrl(baseUrl, "/api/realtime/events"));
 
+  realtimeUrl.searchParams.set("source", "cli");
   realtimeUrl.searchParams.set("projectId", projectId);
+
+  if (forwardTarget) {
+    realtimeUrl.searchParams.set("forwardTo", forwardTarget);
+  }
 
   return new EventSource(realtimeUrl, {
     fetch(input, init) {
@@ -107,6 +122,34 @@ const createEventSource = ({
       });
     },
   });
+};
+
+const registerForwardingTarget = async ({
+  accessToken,
+  baseUrl,
+  forwardTo,
+  maxAttempts,
+  projectId,
+}: {
+  accessToken: string;
+  baseUrl: string;
+  forwardTo: string;
+  maxAttempts: number;
+  projectId: string;
+}) => {
+  return apiRequest<CliForwardingTargetRegistrationResponse>(
+    baseUrl,
+    "/api/cli/device/forwarding-targets",
+    {
+      accessToken,
+      body: {
+        forwardTo,
+        maxAttempts,
+        projectId,
+      },
+      method: "POST",
+    },
+  );
 };
 
 const forwardEventToLocalTarget = async ({
@@ -152,6 +195,26 @@ const getForwardTarget = (options: ListenOptions) => {
   return null;
 };
 
+const parseMaxAttempts = (attempts: string | undefined) => {
+  if (!attempts) {
+    return 3;
+  }
+
+  const parsedAttempts = Number.parseInt(attempts, 10);
+
+  if (
+    !Number.isInteger(parsedAttempts) ||
+    parsedAttempts < 1 ||
+    parsedAttempts > 5
+  ) {
+    throw new Error(
+      "Invalid --attempts value. Use an integer between 1 and 5.",
+    );
+  }
+
+  return parsedAttempts;
+};
+
 export const runListenCommand = async (options: ListenOptions) => {
   const config = await readRequiredSessionConfig();
   const selector = options.project ?? config.lastProjectSelector;
@@ -174,16 +237,28 @@ export const runListenCommand = async (options: ListenOptions) => {
   });
 
   const forwardTarget = getForwardTarget(options);
+  const maxAttempts = parseMaxAttempts(options.attempts);
 
   console.info(`Listening to ${project.slug} (${project.id})`);
 
   if (forwardTarget) {
     console.info(`Forwarding live events to ${forwardTarget}`);
+
+    const registration = await registerForwardingTarget({
+      accessToken: config.sessionToken as string,
+      baseUrl: config.baseUrl,
+      forwardTo: forwardTarget,
+      maxAttempts,
+      projectId: project.id,
+    });
+
+    console.info(`Registered forwarding target ${registration.target.id}.`);
   }
 
   const eventSource = createEventSource({
     accessToken: config.sessionToken as string,
     baseUrl: config.baseUrl,
+    forwardTarget,
     projectId: project.id,
   });
 

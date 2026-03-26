@@ -57,25 +57,25 @@ export const CreateProjectForm = () => {
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Create project</CardTitle>
-        <CardDescription>
+    <Card className="border-l-2 border-l-primary">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-base">Create project</CardTitle>
+        <CardDescription className="text-xs">
           Provision a stable ingest endpoint for a new webhook source.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-0">
         <Form {...form}>
-          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel className="text-xs">Name</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Stripe billing"
+                      placeholder="my-webhook-source"
                       type="text"
                       {...field}
                     />

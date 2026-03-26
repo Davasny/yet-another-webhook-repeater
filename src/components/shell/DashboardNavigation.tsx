@@ -1,12 +1,18 @@
 "use client";
 
-import { LayoutDashboard, Menu } from "lucide-react";
+import { LayoutDashboard, Menu, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Sheet,
   SheetContent,
@@ -47,36 +53,24 @@ const NavigationContent = ({
   userName,
 }: DashboardNavigationProps & { pathname: string }) => {
   return (
-    <div className="flex h-full flex-col gap-6 rounded-[1.5rem] border border-border/70 bg-sidebar/95 p-4 shadow-sm backdrop-blur-md lg:p-5">
-      <div className="flex flex-col gap-3 rounded-[1.25rem] border border-border/70 bg-background/40 p-4">
-        <span className="text-xs font-semibold uppercase tracking-[0.32em] text-primary/80">
-          Control panel
-        </span>
-        <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-            {initialsFromName(userName)}
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-foreground">
-              {userName}
-            </span>
-            <span className="text-xs text-muted-foreground">{userEmail}</span>
-          </div>
-        </div>
+    <div className="flex h-full flex-col border-border bg-sidebar lg:p-4">
+      {/* Top: Organization */}
+      <div className="border-b border-border p-4 lg:pb-4">
         <OrganizationSidebarSwitcher />
       </div>
 
-      <nav className="flex flex-col gap-2">
+      {/* Middle: Navigation */}
+      <nav className="flex flex-col gap-1 p-4 lg:gap-1">
         {navigationItems.map((item) => {
           const isActive = item.match.test(pathname);
 
           return (
             <Link
               className={cn(
-                "group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition",
+                "group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition",
                 isActive
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-background/50 hover:text-foreground",
+                  ? "border-l-2 border-l-primary bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:border-l-2 hover:border-l-border hover:bg-accent hover:text-foreground",
               )}
               href={item.href}
               key={item.label}
@@ -88,11 +82,44 @@ const NavigationContent = ({
         })}
       </nav>
 
-      <div className="mt-auto flex flex-col gap-3 rounded-[1.25rem] border border-border/70 bg-background/40 p-4">
-        <div className="flex items-center justify-end gap-3">
-          <ThemeToggle />
-        </div>
-        {signOutAction}
+      {/* Bottom: User */}
+      <div className="mt-auto border-t border-border p-4">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition hover:bg-accent"
+            >
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
+                {initialsFromName(userName)}
+              </div>
+              <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                <span className="text-sm font-medium text-foreground truncate">
+                  {userName}
+                </span>
+                <span className="text-xs text-muted-foreground truncate">
+                  {userEmail}
+                </span>
+              </div>
+              <MoreHorizontal className="size-4 shrink-0 text-muted-foreground" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <div className="flex flex-col gap-1 px-3 py-2">
+              <p className="text-sm font-medium">{userName}</p>
+              <p className="text-xs text-muted-foreground">{userEmail}</p>
+            </div>
+            <DropdownMenuSeparator />
+            <div className="px-3 py-2">
+              <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                Theme
+              </p>
+              <ThemeToggle />
+            </div>
+            <DropdownMenuSeparator />
+            <div className="px-3 pb-3 pt-2">{signOutAction}</div>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
@@ -103,18 +130,18 @@ export const DashboardNavigation = (props: DashboardNavigationProps) => {
 
   return (
     <>
-      <div className="hidden lg:block lg:w-[18rem] lg:shrink-0">
-        <div className="sticky top-6 h-[calc(100vh-3rem)]">
+      <div className="hidden lg:block lg:w-[16rem] lg:shrink-0 lg:self-start">
+        <div className="fixed top-6 h-[calc(100dvh-3rem)] w-[16rem] overflow-hidden rounded-md border border-border">
           <NavigationContent {...props} pathname={pathname} />
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-border/70 bg-card/92 p-3 shadow-sm backdrop-blur-md lg:hidden">
-        <div className="flex flex-col">
-          <span className="text-xs font-semibold uppercase tracking-[0.3em] text-primary/80">
+      <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-card p-3 lg:hidden">
+        <div className="flex flex-col min-w-0">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">
             {props.organizationName}
           </span>
-          <span className="font-display text-xl font-medium tracking-tight">
+          <span className="font-display text-lg font-medium tracking-tight truncate">
             Console
           </span>
         </div>
@@ -132,7 +159,7 @@ export const DashboardNavigation = (props: DashboardNavigationProps) => {
                 session.
               </SheetDescription>
             </SheetHeader>
-            <div className="mt-6 flex h-full flex-col">
+            <div className="mt-6 flex h-full flex-col overflow-hidden rounded-md border border-border">
               <NavigationContent {...props} pathname={pathname} />
             </div>
           </SheetContent>

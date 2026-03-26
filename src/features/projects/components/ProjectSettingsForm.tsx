@@ -201,7 +201,7 @@ export const ProjectSettingsForm = ({
       </div>
 
       <div className="xl:col-span-2">
-        <ForwardingTargetsPanel projectId={projectId} />
+        <ForwardingTargetsPanel projectId={projectId} variant="table" />
       </div>
     </div>
   );

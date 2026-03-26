@@ -5,13 +5,6 @@ import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
 
@@ -86,22 +79,20 @@ export const ReplayEventPanel = ({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <CardTitle>Replay event</CardTitle>
-              <Badge variant="secondary">Manual replay</Badge>
-            </div>
-            <CardDescription>
-              Replay sends the stored event through the delivery pipeline again
-              and records fresh attempts.
-            </CardDescription>
-          </div>
+    <section className="overflow-hidden rounded-[1.25rem] border border-border/70 bg-background/40">
+      <div className="flex flex-col gap-2 border-b border-border/70 p-6">
+        <div className="flex items-center gap-2">
+          <h2 className="text-xl font-semibold text-foreground">
+            Replay event
+          </h2>
+          <Badge variant="secondary">Manual replay</Badge>
         </div>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+        <p className="text-sm text-muted-foreground">
+          Replay sends the stored event through the delivery pipeline again and
+          records fresh attempts.
+        </p>
+      </div>
+      <div className="flex flex-col gap-4 p-6">
         {replay.isPending ? (
           <p className="text-sm text-muted-foreground">
             Loading replay targets...
@@ -114,46 +105,56 @@ export const ReplayEventPanel = ({
         ) : null}
         {eligibleTargets.length > 0 ? (
           <>
-            <div className="flex items-center justify-between rounded-[1.25rem] border border-border/70 bg-background/60 p-4">
-              <div className="flex flex-col gap-1">
-                <span className="font-medium text-foreground">
-                  Select all targets
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  Choose where this replay should be delivered.
-                </span>
-              </div>
-              <Checkbox
-                checked={allSelected}
-                onCheckedChange={toggleAllTargets}
-              />
-            </div>
-            <div className="flex flex-col gap-3">
-              {eligibleTargets.map((target) => (
-                <label
-                  className="flex items-center justify-between gap-4 rounded-[1.25rem] border border-border/70 bg-background/40 p-4"
-                  htmlFor={`replay-target-${target.id}`}
-                  key={target.id}
-                >
-                  <div className="flex flex-col gap-1">
-                    <span className="font-medium text-foreground">
-                      {target.name}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {target.url}
-                    </span>
-                  </div>
-                  <Checkbox
-                    checked={selectedTargetIds.includes(target.id)}
-                    id={`replay-target-${target.id}`}
-                    onCheckedChange={() => toggleTarget(target.id)}
-                  />
-                </label>
-              ))}
+            <div className="overflow-x-auto rounded-[1.25rem] border border-border/70 bg-background/60">
+              <table className="w-full min-w-[36rem] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border/70 text-left text-muted-foreground">
+                    <th className="h-12 w-16 px-4 py-3">
+                      <Checkbox
+                        className="block"
+                        checked={allSelected}
+                        onCheckedChange={toggleAllTargets}
+                      />
+                    </th>
+                    <th className="px-4 py-3 font-medium">Target</th>
+                    <th className="px-4 py-3 font-medium">Endpoint URL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {eligibleTargets.map((target) => (
+                    <tr
+                      className="border-b border-border/60 last:border-0"
+                      key={target.id}
+                    >
+                      <td className="h-12 px-4 py-3 align-middle">
+                        <Checkbox
+                          className="block"
+                          checked={selectedTargetIds.includes(target.id)}
+                          id={`replay-target-${target.id}`}
+                          onCheckedChange={() => toggleTarget(target.id)}
+                        />
+                      </td>
+                      <td className="px-4 py-3 align-middle font-medium text-foreground">
+                        <label
+                          className="cursor-pointer"
+                          htmlFor={`replay-target-${target.id}`}
+                        >
+                          {target.name}
+                        </label>
+                      </td>
+                      <td className="px-4 py-3 align-middle text-muted-foreground">
+                        {target.url}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
             <Button
+              className="self-start"
               disabled={runReplay.isPending || selectedCount === 0}
               onClick={handleReplay}
+              size="sm"
               type="button"
             >
               {runReplay.isPending
@@ -170,7 +171,7 @@ export const ReplayEventPanel = ({
             ) : null}
           </>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 };

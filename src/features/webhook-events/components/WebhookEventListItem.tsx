@@ -27,30 +27,25 @@ export const WebhookEventListItem = ({
   receivedAt,
 }: WebhookEventListItemProps) => {
   return (
-    <Card className="border-border/70 bg-background/40">
-      <CardContent className="flex flex-col gap-4 pt-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">{method}</Badge>
-              <strong className="text-base text-foreground">{path}</strong>
-            </div>
-            <span className="text-sm text-muted-foreground">
-              {contentType ?? "unknown content type"}
-            </span>
+    <Card className="border-border bg-background">
+      <CardContent className="flex flex-col gap-3 pt-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="secondary">{method}</Badge>
+            <span className="font-mono text-sm text-foreground">{path}</span>
           </div>
-          <span className="text-sm text-muted-foreground">
+          <span className="text-xs text-muted-foreground shrink-0">
             {receivedAt.toLocaleString()}
           </span>
         </div>
-        <pre className="m-0 overflow-x-auto rounded-[1.25rem] border border-border/70 bg-background/70 p-4 text-sm leading-6 text-foreground">
+        <pre className="m-0 overflow-x-auto rounded-md border border-border bg-muted/30 p-3 text-xs leading-5 text-foreground font-mono">
           {bodyPreview || "<empty body>"}
         </pre>
         <div className="flex justify-end">
-          <Button asChild variant="outline">
+          <Button asChild size="sm" variant="outline">
             <Link href={`/dashboard/projects/${projectId}/events/${eventId}`}>
-              Inspect event
-              <ArrowRight />
+              Inspect
+              <ArrowRight className="size-3.5" />
             </Link>
           </Button>
         </div>

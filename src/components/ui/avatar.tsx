@@ -11,7 +11,7 @@ export const Avatar = ({
   return (
     <AvatarPrimitive.Root
       className={cn(
-        "relative flex size-10 shrink-0 overflow-hidden rounded-full border border-border/70 bg-secondary",
+        "relative flex size-10 shrink-0 overflow-hidden rounded-full border border-border bg-secondary",
         className,
       )}
       {...props}

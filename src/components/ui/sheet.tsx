@@ -19,7 +19,7 @@ export const SheetOverlay = ({
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        "fixed inset-0 z-50 bg-background/80 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out",
+        "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out",
         className,
       )}
       {...props}
@@ -42,7 +42,7 @@ export const SheetContent = ({
       <SheetOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed z-50 flex h-full w-full max-w-sm flex-col border border-border/60 bg-card/95 p-6 shadow-lg backdrop-blur-md transition ease-out data-[state=open]:animate-in data-[state=closed]:animate-out",
+          "fixed z-50 flex h-full w-full max-w-sm flex-col border border-border bg-card p-6 shadow-lg transition ease-out data-[state=open]:animate-in data-[state=closed]:animate-out",
           side === "left"
             ? "inset-y-0 left-0 border-r"
             : "inset-y-0 right-0 border-l",
@@ -51,7 +51,7 @@ export const SheetContent = ({
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-full p-2 text-muted-foreground transition hover:bg-accent hover:text-accent-foreground">
+        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-2 text-muted-foreground transition hover:bg-accent hover:text-accent-foreground">
           <X className="size-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>

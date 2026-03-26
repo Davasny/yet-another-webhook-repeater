@@ -9,6 +9,7 @@ import {
   getCliAccessibleWebhookEvent,
   getCliDeviceSessionFromHeaders,
   listCliAccessibleProjects,
+  registerCliForwardingTarget,
   revokeCliDeviceSession,
 } from "@/features/cli-devices/lib/device-auth";
 import { createNextHonoHandler } from "@/lib/hono/create-next-hono-handler";
@@ -25,8 +26,14 @@ const exchangeAuthRequestSchema = z.object({
 });
 
 const approveAuthRequestSchema = z.object({
-  organizationId: z.string().uuid(),
+  organizationId: z.string().min(1).max(200),
   userCode: z.string().min(1).max(20),
+});
+
+const registerForwardingTargetSchema = z.object({
+  forwardTo: z.string().url(),
+  maxAttempts: z.coerce.number().int().min(1).max(5).default(3),
+  projectId: z.string().min(1).max(200),
 });
 
 const handler = createNextHonoHandler((app) => {
@@ -192,6 +199,42 @@ const handler = createNextHonoHandler((app) => {
     return context.json({
       ...event,
       receivedAt: event.receivedAt.toISOString(),
+    });
+  });
+
+  app.post("/cli/device/forwarding-targets", async (context) => {
+    const session = await getCliDeviceSessionFromHeaders(
+      context.req.raw.headers,
+    );
+
+    if (!session) {
+      return context.json({ message: "Unauthorized." }, 401);
+    }
+
+    const body = await context.req.json();
+    const parsedBody = registerForwardingTargetSchema.safeParse(body);
+
+    if (!parsedBody.success) {
+      return context.json(
+        { message: "Invalid forwarding target payload." },
+        400,
+      );
+    }
+
+    const target = await registerCliForwardingTarget({
+      deviceHostname: session.device.hostname,
+      forwardTo: parsedBody.data.forwardTo,
+      maxAttempts: parsedBody.data.maxAttempts,
+      organizationId: session.organization.id,
+      projectId: parsedBody.data.projectId,
+    });
+
+    if (!target) {
+      return context.json({ message: "Project not found." }, 404);
+    }
+
+    return context.json({
+      target,
     });
   });
 

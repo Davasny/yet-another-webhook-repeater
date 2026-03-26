@@ -25,7 +25,8 @@ export const apiRequest = async <T>(
   pathname: string,
   options: ApiOptions = {},
 ) => {
-  const response = await fetch(createCliApiUrl(baseUrl, pathname), {
+  const requestUrl = createCliApiUrl(baseUrl, pathname);
+  const response = await fetch(requestUrl, {
     body: options.body ? JSON.stringify(options.body) : undefined,
     headers: {
       ...(options.accessToken
@@ -39,8 +40,12 @@ export const apiRequest = async <T>(
   const payload = (await response.json().catch(() => null)) as T | null;
 
   if (!response.ok) {
+    const notFoundHint =
+      response.status === 404
+        ? ` Check that the app server is running and that CLI routes are available at ${baseUrl}.`
+        : "";
     throw new CliApiError(
-      `Request failed with status ${response.status}`,
+      `Request failed with status ${response.status} for ${requestUrl}.${notFoundHint}`,
       response.status,
       payload,
     );

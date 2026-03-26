@@ -1,9 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/shell/PageHeader";
-import { ProjectTabs } from "@/components/shell/ProjectTabs";
-import { Button } from "@/components/ui/button";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
 import { ProjectSettingsForm } from "@/features/projects/components/ProjectSettingsForm";
@@ -39,17 +36,13 @@ const ProjectSettingsPage = async ({ params }: ProjectSettingsPageProps) => {
   return (
     <main className="flex flex-col gap-6">
       <PageHeader
-        actions={
-          <>
-            <Button asChild variant="outline">
-              <Link href={`/dashboard/projects/${project.id}`}>
-                Back to overview
-              </Link>
-            </Button>
-            <ProjectTabs projectId={project.id} />
-          </>
-        }
+        actions={null}
         badge="Project settings"
+        breadcrumbItems={[
+          { href: "/dashboard", label: "Dashboard" },
+          { href: `/dashboard/projects/${project.id}`, label: project.name },
+          { label: "Settings" },
+        ]}
         description="Rename the project, verify its ingest identity, and manage irreversible project-level actions."
         eyebrow="Configuration"
         title={`${project.name} settings`}

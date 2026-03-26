@@ -13,7 +13,7 @@ export const TabsList = ({
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex h-auto items-center gap-2 rounded-full border border-border/70 bg-secondary/60 p-1 text-muted-foreground",
+        "inline-flex h-auto items-center gap-1 rounded-md border border-border bg-secondary p-1 text-muted-foreground",
         className,
       )}
       {...props}
@@ -28,7 +28,7 @@ export const TabsTrigger = ({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-all outline-none data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+        "inline-flex items-center justify-center rounded-sm px-4 py-1.5 text-sm font-medium transition-all outline-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm",
         className,
       )}
       {...props}

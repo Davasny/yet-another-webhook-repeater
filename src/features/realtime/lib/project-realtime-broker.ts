@@ -9,7 +9,17 @@ import type {
 
 type ProjectRealtimeListener = (event: ProjectRealtimeEvent) => void;
 
+type ProjectRealtimeConnectionSource = "cli" | "web";
+
+type ProjectRealtimeConnection = {
+  connectedAt: string;
+  forwardTo: string | null;
+  id: string;
+  source: ProjectRealtimeConnectionSource;
+};
+
 type ProjectRealtimeBrokerState = {
+  connectionsByProjectId: Map<string, Map<string, ProjectRealtimeConnection>>;
   listenersByProjectId: Map<string, Set<ProjectRealtimeListener>>;
 };
 
@@ -18,6 +28,10 @@ const globalForProjectRealtime = globalThis as typeof globalThis & {
 };
 
 const broker = globalForProjectRealtime.__yawrProjectRealtimeBroker ?? {
+  connectionsByProjectId: new Map<
+    string,
+    Map<string, ProjectRealtimeConnection>
+  >(),
   listenersByProjectId: new Map<string, Set<ProjectRealtimeListener>>(),
 };
 
@@ -62,6 +76,52 @@ export const subscribeToProjectRealtime = ({
       broker.listenersByProjectId.delete(projectId);
     }
   };
+};
+
+export const registerProjectRealtimeConnection = ({
+  forwardTo,
+  projectId,
+  source,
+}: {
+  forwardTo: string | null;
+  projectId: string;
+  source: ProjectRealtimeConnectionSource;
+}) => {
+  const connectionId = uuidv7();
+  const projectConnections =
+    broker.connectionsByProjectId.get(projectId) ?? new Map();
+
+  projectConnections.set(connectionId, {
+    connectedAt: new Date().toISOString(),
+    forwardTo,
+    id: connectionId,
+    source,
+  });
+  broker.connectionsByProjectId.set(projectId, projectConnections);
+
+  return () => {
+    const activeConnections = broker.connectionsByProjectId.get(projectId);
+
+    if (!activeConnections) {
+      return;
+    }
+
+    activeConnections.delete(connectionId);
+
+    if (activeConnections.size === 0) {
+      broker.connectionsByProjectId.delete(projectId);
+    }
+  };
+};
+
+export const listProjectRealtimeConnections = (projectId: string) => {
+  const projectConnections = broker.connectionsByProjectId.get(projectId);
+
+  if (!projectConnections) {
+    return [];
+  }
+
+  return Array.from(projectConnections.values());
 };
 
 export const createStreamConnectedRealtimeEvent = ({

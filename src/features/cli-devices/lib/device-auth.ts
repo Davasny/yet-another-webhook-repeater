@@ -16,7 +16,9 @@ import {
   createCliUserCode,
   hashCliDeviceSecret,
 } from "@/features/cli-devices/lib/secrets";
+import { forwardingTargetTable } from "@/features/forwarding-targets/db";
 import { projectTable } from "@/features/projects/db";
+import { getProjectById } from "@/features/projects/lib/get-project-by-id";
 import { webhookEventTable } from "@/features/webhook-events/db";
 import { env } from "@/lib/config/env";
 import {
@@ -433,6 +435,7 @@ export const getCliDeviceSessionFromHeaders = async (headers: Headers) => {
     .select({
       cliDeviceId: cliDeviceSessionTable.cliDeviceId,
       deviceIdentifier: cliDeviceTable.deviceIdentifier,
+      deviceHostname: cliDeviceTable.hostname,
       deviceName: cliDeviceTable.displayName,
       expiresAt: cliDeviceSessionTable.expiresAt,
       organizationId: cliDeviceSessionTable.organizationId,
@@ -493,6 +496,7 @@ export const getCliDeviceSessionFromHeaders = async (headers: Headers) => {
 
   return {
     device: {
+      hostname: session.deviceHostname,
       id: session.cliDeviceId,
       identifier: session.deviceIdentifier,
       name: session.deviceName,
@@ -628,4 +632,79 @@ export const getCliAccessibleWebhookEvent = async ({
     .limit(1);
 
   return event ?? null;
+};
+
+const createCliForwardingTargetName = (
+  forwardTo: string,
+  deviceHostname: string,
+) => {
+  const targetUrl = new URL(forwardTo);
+
+  return `CLI ${deviceHostname} (${targetUrl.host})`;
+};
+
+export const registerCliForwardingTarget = async ({
+  deviceHostname,
+  forwardTo,
+  maxAttempts,
+  organizationId,
+  projectId,
+}: {
+  deviceHostname: string;
+  forwardTo: string;
+  maxAttempts: number;
+  organizationId: string;
+  projectId: string;
+}) => {
+  const project = await getProjectById(projectId, organizationId);
+
+  if (!project) {
+    return null;
+  }
+
+  const [existingTarget] = await db
+    .select({
+      id: forwardingTargetTable.id,
+      url: forwardingTargetTable.url,
+    })
+    .from(forwardingTargetTable)
+    .where(
+      and(
+        eq(forwardingTargetTable.organizationId, organizationId),
+        eq(forwardingTargetTable.projectId, projectId),
+        eq(forwardingTargetTable.url, forwardTo),
+      ),
+    )
+    .limit(1);
+
+  if (existingTarget) {
+    await db
+      .update(forwardingTargetTable)
+      .set({
+        enabled: true,
+        maxAttempts,
+        name: createCliForwardingTargetName(forwardTo, deviceHostname),
+      })
+      .where(eq(forwardingTargetTable.id, existingTarget.id));
+
+    return existingTarget;
+  }
+
+  const [target] = await db
+    .insert(forwardingTargetTable)
+    .values({
+      enabled: true,
+      name: createCliForwardingTargetName(forwardTo, deviceHostname),
+      maxAttempts,
+      organizationId,
+      projectId,
+      targetType: "http",
+      url: forwardTo,
+    })
+    .returning({
+      id: forwardingTargetTable.id,
+      url: forwardingTargetTable.url,
+    });
+
+  return target;
 };

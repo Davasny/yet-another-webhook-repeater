@@ -194,6 +194,7 @@ export const executeDelivery = async ({
       },
       target: {
         id: forwardingTargetTable.id,
+        maxAttempts: forwardingTargetTable.maxAttempts,
         targetType: forwardingTargetTable.targetType,
         url: forwardingTargetTable.url,
       },
@@ -235,7 +236,7 @@ export const executeDelivery = async ({
 
   for (
     let attemptNumber = 1;
-    attemptNumber <= deliveryMaxAttempts;
+    attemptNumber <= Math.min(result.target.maxAttempts, deliveryMaxAttempts);
     attemptNumber += 1
   ) {
     const attempt = await executeSingleDeliveryAttempt({
