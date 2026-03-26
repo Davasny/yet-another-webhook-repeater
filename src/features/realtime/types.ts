@@ -2,6 +2,7 @@ import type { DeliverySource, DeliveryStatus } from "@/features/deliveries/db";
 
 export const realtimeRetryMs = 3_000;
 export const realtimeHeartbeatIntervalMs = 15_000;
+export const realtimeConnectionTimeoutMs = 10_000;
 
 export type StreamConnectedRealtimeEvent = {
   data: {

@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
 import {
   isProjectRealtimeEvent,
   type ProjectRealtimeEvent,
   projectRealtimeEventTypes,
+  realtimeConnectionTimeoutMs,
 } from "@/features/realtime/types";
+import {
+  getStatusAfterConnectionTimeout,
+  getStatusAfterReadyStateCheck,
+  getStatusAfterRealtimeMessage,
+  type ProjectRealtimeStatus,
+} from "./project-realtime-status";
 
-export type ProjectRealtimeStatus =
-  | "closed"
-  | "connecting"
-  | "open"
-  | "reconnecting";
+export type { ProjectRealtimeStatus };
 
 type UseProjectRealtimeStreamOptions = {
   enabled?: boolean;
@@ -25,6 +27,8 @@ const buildProjectRealtimeUrl = (projectId: string) => {
 
   return `/api/realtime/events?${searchParams.toString()}`;
 };
+
+const eventSourceReadyStateCheckIntervalMs = 250;
 
 export const useProjectRealtimeStream = ({
   enabled = true,
@@ -47,10 +51,51 @@ export const useProjectRealtimeStream = ({
     }
 
     const eventSource = new EventSource(buildProjectRealtimeUrl(projectId));
+    let connectionTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    let readyStateCheckIntervalId: ReturnType<typeof setInterval> | null = null;
+
+    const clearConnectionTimeout = () => {
+      if (!connectionTimeoutId) {
+        return;
+      }
+
+      clearTimeout(connectionTimeoutId);
+      connectionTimeoutId = null;
+    };
+
+    const clearReadyStateCheck = () => {
+      if (!readyStateCheckIntervalId) {
+        return;
+      }
+
+      clearInterval(readyStateCheckIntervalId);
+      readyStateCheckIntervalId = null;
+    };
 
     setStatus("connecting");
+    connectionTimeoutId = setTimeout(() => {
+      setStatus((currentStatus) =>
+        getStatusAfterConnectionTimeout(currentStatus),
+      );
+    }, realtimeConnectionTimeoutMs);
+
+    readyStateCheckIntervalId = setInterval(() => {
+      const isEventSourceOpen = eventSource.readyState === EventSource.OPEN;
+
+      if (isEventSourceOpen) {
+        clearConnectionTimeout();
+        clearReadyStateCheck();
+        setStatus((currentStatus) =>
+          getStatusAfterReadyStateCheck(currentStatus, true),
+        );
+      } else if (eventSource.readyState === EventSource.CLOSED) {
+        clearReadyStateCheck();
+      }
+    }, eventSourceReadyStateCheckIntervalMs);
 
     eventSource.onopen = () => {
+      clearConnectionTimeout();
+      clearReadyStateCheck();
       setStatus("open");
     };
 
@@ -64,7 +109,13 @@ export const useProjectRealtimeStream = ({
           return;
         }
 
-        const payload = JSON.parse(message.data) as unknown;
+        let payload: unknown;
+
+        try {
+          payload = JSON.parse(message.data) as unknown;
+        } catch {
+          return;
+        }
 
         if (
           !isProjectRealtimeEvent(payload) ||
@@ -72,6 +123,11 @@ export const useProjectRealtimeStream = ({
         ) {
           return;
         }
+
+        clearConnectionTimeout();
+        setStatus((currentStatus) =>
+          getStatusAfterRealtimeMessage(currentStatus),
+        );
 
         onEventRef.current?.(payload);
       };
@@ -88,6 +144,8 @@ export const useProjectRealtimeStream = ({
         removeListener();
       }
 
+      clearConnectionTimeout();
+      clearReadyStateCheck();
       eventSource.close();
       setStatus("closed");
     };
