@@ -87,25 +87,25 @@ export const WebhookEventDetail = ({
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-[1.25rem] border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
+            <div className="rounded-2xl border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
               Content type
               <p className="mt-2 text-foreground">
                 {event.data.contentType ?? "unknown content type"}
               </p>
             </div>
-            <div className="rounded-[1.25rem] border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
+            <div className="rounded-2xl border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
               Body size
               <p className="mt-2 text-foreground">
                 {event.data.bodySizeBytes} bytes
               </p>
             </div>
-            <div className="rounded-[1.25rem] border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
+            <div className="rounded-2xl border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
               User agent
               <p className="mt-2 text-foreground">
                 {event.data.userAgent ?? "unknown user agent"}
               </p>
             </div>
-            <div className="rounded-[1.25rem] border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
+            <div className="rounded-2xl border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
               Source IP
               <p className="mt-2 text-foreground">
                 {event.data.sourceIp ?? "unknown source ip"}

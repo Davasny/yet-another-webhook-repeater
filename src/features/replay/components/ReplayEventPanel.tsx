@@ -79,7 +79,7 @@ export const ReplayEventPanel = ({
   };
 
   return (
-    <section className="overflow-hidden rounded-[1.25rem] border border-border/70 bg-background/40">
+    <section className="overflow-hidden rounded-2xl border border-border/70 bg-background/40">
       <div className="flex flex-col gap-2 border-b border-border/70 p-6">
         <div className="flex items-center gap-2">
           <h2 className="text-xl font-semibold text-foreground">
@@ -99,13 +99,13 @@ export const ReplayEventPanel = ({
           </p>
         ) : null}
         {!replay.isPending && eligibleTargets.length === 0 ? (
-          <div className="rounded-[1.5rem] border border-dashed border-border/80 bg-background/40 p-6 text-sm text-muted-foreground">
+          <div className="rounded-2xl border border-dashed border-border/80 bg-background/40 p-6 text-sm text-muted-foreground">
             No enabled forwarding targets are currently eligible for replay.
           </div>
         ) : null}
         {eligibleTargets.length > 0 ? (
           <>
-            <div className="overflow-x-auto rounded-[1.25rem] border border-border/70 bg-background/60">
+            <div className="overflow-x-auto rounded-2xl border border-border/70 bg-background/60">
               <table className="w-full min-w-[36rem] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border/70 text-left text-muted-foreground">

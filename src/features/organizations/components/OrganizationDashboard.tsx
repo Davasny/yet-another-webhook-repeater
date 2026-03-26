@@ -36,7 +36,7 @@ export const OrganizationDashboard = () => {
         <CardContent>
           {currentOrganization.data?.organization ? (
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-[1.25rem] border border-border/70 bg-background/40 p-4">
+              <div className="rounded-2xl border border-border/70 bg-background/40 p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                   Name
                 </p>
@@ -44,7 +44,7 @@ export const OrganizationDashboard = () => {
                   {currentOrganization.data.organization.name}
                 </p>
               </div>
-              <div className="rounded-[1.25rem] border border-border/70 bg-background/40 p-4">
+              <div className="rounded-2xl border border-border/70 bg-background/40 p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                   Slug
                 </p>
@@ -52,7 +52,7 @@ export const OrganizationDashboard = () => {
                   {currentOrganization.data.organization.slug}
                 </p>
               </div>
-              <div className="rounded-[1.25rem] border border-border/70 bg-background/40 p-4">
+              <div className="rounded-2xl border border-border/70 bg-background/40 p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                   Role
                 </p>

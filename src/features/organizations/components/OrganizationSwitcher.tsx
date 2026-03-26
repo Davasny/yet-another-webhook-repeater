@@ -48,7 +48,7 @@ export const OrganizationSwitcher = () => {
         {organizations.data.map((organization) => {
           return (
             <div
-              className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-border/70 bg-background/40 p-3"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background/40 p-3"
               key={organization.id}
             >
               <div className="flex flex-col gap-1">

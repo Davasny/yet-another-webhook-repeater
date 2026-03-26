@@ -146,7 +146,7 @@ export const ProjectSettingsForm = ({
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <div className="rounded-[1.25rem] border border-primary/15 bg-background/60 px-4 py-3 font-mono text-sm text-foreground">
+            <div className="rounded-2xl border border-primary/15 bg-background/60 px-4 py-3 font-mono text-sm text-foreground">
               {getProjectIngestUrl(projectKey)}
             </div>
           </CardContent>
@@ -167,7 +167,7 @@ export const ProjectSettingsForm = ({
             </div>
           </CardHeader>
           <CardContent>
-            <div className="rounded-[1.25rem] border border-border/70 bg-background/40 px-4 py-3 font-mono text-sm text-foreground">
+            <div className="rounded-2xl border border-border/70 bg-background/40 px-4 py-3 font-mono text-sm text-foreground">
               {signingSecret}
             </div>
           </CardContent>
