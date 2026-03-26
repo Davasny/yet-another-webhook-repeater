@@ -5,6 +5,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { uuidv7 } from "uuidv7";
 
@@ -39,6 +40,37 @@ export const webhookEventTable = pgTable(
         table.projectId,
         table.receivedAt,
       ),
+    };
+  },
+);
+
+export const webhookEventFavoriteTable = pgTable(
+  "webhook_event_favorite",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => uuidv7()),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, { onDelete: "cascade" }),
+    webhookEventId: text("webhook_event_id")
+      .notNull()
+      .references(() => webhookEventTable.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => {
+    return {
+      projectCreatedAtIndex: index(
+        "webhook_event_favorite_project_created_at_idx",
+      ).on(table.projectId, table.createdAt),
+      eventIdIndex: index("webhook_event_favorite_event_id_idx").on(
+        table.webhookEventId,
+      ),
+      projectEventUniqueIndex: uniqueIndex(
+        "webhook_event_favorite_project_event_uidx",
+      ).on(table.projectId, table.webhookEventId),
     };
   },
 );

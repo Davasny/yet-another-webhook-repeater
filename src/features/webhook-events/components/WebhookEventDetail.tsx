@@ -1,8 +1,10 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Star } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -34,6 +36,24 @@ export const WebhookEventDetail = ({
     projectId,
   });
   const event = useQuery(eventQueryOptions);
+  const favoriteEvent = useMutation(
+    trpc.webhookEvents.favorite.mutationOptions({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: eventQueryOptions.queryKey,
+        });
+      },
+    }),
+  );
+  const unfavoriteEvent = useMutation(
+    trpc.webhookEvents.unfavorite.mutationOptions({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: eventQueryOptions.queryKey,
+        });
+      },
+    }),
+  );
   const realtimeStatus = useProjectRealtimeStream({
     onEvent: (realtimeEvent) => {
       if (realtimeEvent.type === "stream.connected") {
@@ -67,6 +87,25 @@ export const WebhookEventDetail = ({
     );
   }
 
+  const isFavoriteMutationPending =
+    favoriteEvent.isPending || unfavoriteEvent.isPending;
+
+  const handleFavoriteToggle = async () => {
+    if (event.data.isFavorited) {
+      await unfavoriteEvent.mutateAsync({
+        eventId,
+        projectId,
+      });
+
+      return;
+    }
+
+    await favoriteEvent.mutateAsync({
+      eventId,
+      projectId,
+    });
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <Card className="border-primary/15 bg-primary/5">
@@ -82,7 +121,24 @@ export const WebhookEventDetail = ({
                 {event.data.receivedAt.toLocaleString()}
               </CardDescription>
             </div>
-            <RealtimeStatusPill status={realtimeStatus} />
+            <div className="flex items-center gap-2">
+              <Button
+                disabled={isFavoriteMutationPending}
+                onClick={() => {
+                  void handleFavoriteToggle();
+                }}
+                size="sm"
+                type="button"
+                variant={event.data.isFavorited ? "default" : "outline"}
+              >
+                <Star
+                  className="size-3.5"
+                  fill={event.data.isFavorited ? "currentColor" : "none"}
+                />
+                {event.data.isFavorited ? "Favorited" : "Favorite"}
+              </Button>
+              <RealtimeStatusPill status={realtimeStatus} />
+            </div>
           </div>
         </CardHeader>
         <CardContent>

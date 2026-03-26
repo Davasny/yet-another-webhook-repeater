@@ -1,11 +1,20 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  type ReplayEventTarget,
+  ReplayEventTargetRow,
+} from "@/features/replay/components/ReplayEventTargetRow";
 import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
 
 type ReplayEventPanelProps = {
@@ -40,126 +49,91 @@ export const ReplayEventPanel = ({
   );
 
   const eligibleTargets = replay.data?.eligibleTargets ?? [];
-  const [selectedTargetIdsState, setSelectedTargetIdsState] = useState<
-    string[] | null
-  >(null);
-  const selectedTargetIds =
-    selectedTargetIdsState !== null
-      ? selectedTargetIdsState.filter((selectedTargetId) => {
-          return eligibleTargets.some(
-            (target) => target.id === selectedTargetId,
-          );
-        })
-      : eligibleTargets.map((target) => target.id);
-  const selectedCount = selectedTargetIds.length;
-  const allSelected =
-    eligibleTargets.length > 0 &&
-    eligibleTargets.every((target) => selectedTargetIds.includes(target.id));
-
-  const toggleTarget = (targetId: string) => {
-    setSelectedTargetIdsState(
-      selectedTargetIds.includes(targetId)
-        ? selectedTargetIds.filter((value) => value !== targetId)
-        : [...selectedTargetIds, targetId],
-    );
-  };
-
-  const toggleAllTargets = () => {
-    setSelectedTargetIdsState(
-      allSelected ? [] : eligibleTargets.map((target) => target.id),
-    );
-  };
-
-  const handleReplay = async () => {
+  const handleReplay = async (targetIds: string[]) => {
     await runReplay.mutateAsync({
       eventId,
       projectId,
-      targetIds: selectedTargetIds,
+      targetIds,
     });
   };
 
+  const isReplayPendingForTargets = (targets: ReplayEventTarget[]) => {
+    if (!runReplay.isPending || !runReplay.variables) {
+      return false;
+    }
+
+    if (runReplay.variables.targetIds.length !== targets.length) {
+      return false;
+    }
+
+    return targets.every((target) => {
+      return runReplay.variables.targetIds.includes(target.id);
+    });
+  };
+
+  const allTargetsLabel =
+    eligibleTargets.length === 1 ? "Replay to all target" : "Replay to all";
+
   return (
-    <section className="overflow-hidden rounded-2xl border border-border/70 bg-background/40">
-      <div className="flex flex-col gap-2 border-b border-border/70 p-6">
+    <Card className="border-border/70 bg-background/40">
+      <CardHeader className="border-b border-border/70">
         <div className="flex items-center gap-2">
-          <h2 className="text-xl font-semibold text-foreground">
-            Replay event
-          </h2>
+          <CardTitle>Replay event</CardTitle>
           <Badge variant="secondary">Manual replay</Badge>
         </div>
-        <p className="text-sm text-muted-foreground">
+        <CardDescription>
           Replay sends the stored event through the delivery pipeline again and
           records fresh attempts.
-        </p>
-      </div>
-      <div className="flex flex-col gap-4 p-6">
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 pt-5">
         {replay.isPending ? (
           <p className="text-sm text-muted-foreground">
             Loading replay targets...
           </p>
         ) : null}
         {!replay.isPending && eligibleTargets.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border/80 bg-background/40 p-6 text-sm text-muted-foreground">
+          <div className="rounded-md border border-dashed border-border/80 bg-background/40 p-6 text-sm text-muted-foreground">
             No enabled forwarding targets are currently eligible for replay.
           </div>
         ) : null}
         {eligibleTargets.length > 0 ? (
           <>
-            <div className="overflow-x-auto rounded-2xl border border-border/70 bg-background/60">
+            <div className="overflow-x-auto rounded-md border border-border/70 bg-background/60">
               <table className="w-full min-w-[36rem] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border/70 text-left text-muted-foreground">
-                    <th className="h-12 w-16 px-4 py-3">
-                      <Checkbox
-                        className="block"
-                        checked={allSelected}
-                        onCheckedChange={toggleAllTargets}
-                      />
-                    </th>
                     <th className="px-4 py-3 font-medium">Target</th>
                     <th className="px-4 py-3 font-medium">Endpoint URL</th>
+                    <th className="px-4 py-3 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {eligibleTargets.map((target) => (
-                    <tr
-                      className="border-b border-border/60 last:border-0"
+                    <ReplayEventTargetRow
+                      isPending={isReplayPendingForTargets([target])}
                       key={target.id}
-                    >
-                      <td className="h-12 px-4 py-3 align-middle">
-                        <Checkbox
-                          className="block"
-                          checked={selectedTargetIds.includes(target.id)}
-                          id={`replay-target-${target.id}`}
-                          onCheckedChange={() => toggleTarget(target.id)}
-                        />
-                      </td>
-                      <td className="px-4 py-3 align-middle font-medium text-foreground">
-                        <label
-                          className="cursor-pointer"
-                          htmlFor={`replay-target-${target.id}`}
-                        >
-                          {target.name}
-                        </label>
-                      </td>
-                      <td className="px-4 py-3 align-middle text-muted-foreground">
-                        {target.url}
-                      </td>
-                    </tr>
+                      onReplay={() => {
+                        void handleReplay([target.id]);
+                      }}
+                      target={target}
+                    />
                   ))}
                 </tbody>
               </table>
             </div>
             <Button
               className="self-start"
-              disabled={runReplay.isPending || selectedCount === 0}
-              onClick={handleReplay}
+              disabled={runReplay.isPending}
+              onClick={() => {
+                void handleReplay(eligibleTargets.map((target) => target.id));
+              }}
               size="sm"
               type="button"
             >
-              {runReplay.isPending
+              {isReplayPendingForTargets(eligibleTargets)
                 ? "Replaying..."
-                : `Replay to ${selectedCount} target${selectedCount === 1 ? "" : "s"}`}
+                : allTargetsLabel}
             </Button>
             <MutationError>{runReplay.error?.message}</MutationError>
             {runReplay.data ? (
@@ -171,7 +145,7 @@ export const ReplayEventPanel = ({
             ) : null}
           </>
         ) : null}
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
 };

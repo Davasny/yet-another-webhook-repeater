@@ -24,8 +24,10 @@ type WebhookEventListProps = {
 export const WebhookEventList = ({ projectId }: WebhookEventListProps) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [page, setPage] = useState(1);
   const listQueryOptions = trpc.webhookEvents.list.queryOptions({
+    favoritesOnly,
     page,
     pageSize: 20,
     projectId,
@@ -72,14 +74,29 @@ export const WebhookEventList = ({ projectId }: WebhookEventListProps) => {
             {eventList.data.totalCount} total
           </p>
         </div>
-        <RealtimeStatusPill status={realtimeStatus} />
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={() => {
+              setFavoritesOnly(!favoritesOnly);
+              setPage(1);
+            }}
+            size="sm"
+            type="button"
+            variant={favoritesOnly ? "default" : "outline"}
+          >
+            {favoritesOnly ? "Showing favorites" : "Favorites only"}
+          </Button>
+          <RealtimeStatusPill status={realtimeStatus} />
+        </div>
       </div>
 
       {eventList.data.events.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center">
             <p className="text-sm text-muted-foreground">
-              No webhook events captured yet.
+              {favoritesOnly
+                ? "No favorited webhook events yet."
+                : "No webhook events captured yet."}
             </p>
           </CardContent>
         </Card>
@@ -90,6 +107,7 @@ export const WebhookEventList = ({ projectId }: WebhookEventListProps) => {
               bodyPreview={event.bodyPreview}
               contentType={event.contentType}
               eventId={event.id}
+              isFavorited={event.isFavorited}
               key={event.id}
               method={event.method}
               path={event.path}
