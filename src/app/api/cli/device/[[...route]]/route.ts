@@ -1,29 +1,17 @@
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-
+import { auth } from "@/features/auth/lib/auth";
 import { getBrowserSessionFromHeaders } from "@/features/auth/lib/get-browser-session-from-headers";
+import { getRequestOrganizationAccess } from "@/features/auth/lib/get-request-organization-access";
 import {
-  approveCliDeviceAuthRequest,
-  createCliDeviceAuthRequest,
-  exchangeCliDeviceAuthRequest,
   findCliAccessibleProject,
   getCliAccessibleWebhookEvent,
-  getCliDeviceSessionFromHeaders,
   listCliAccessibleProjects,
   registerCliForwardingTarget,
-  revokeCliDeviceSession,
 } from "@/features/cli-devices/lib/device-auth";
+import { memberTable } from "@/lib/db/auth-schema";
+import { db } from "@/lib/db/client";
 import { createNextHonoHandler } from "@/lib/hono/create-next-hono-handler";
-
-const createAuthRequestSchema = z.object({
-  deviceIdentifier: z.string().min(1).max(200),
-  displayName: z.string().min(1).max(200),
-  hostname: z.string().min(1).max(200),
-  platform: z.string().min(1).max(100),
-});
-
-const exchangeAuthRequestSchema = z.object({
-  deviceCode: z.string().min(1),
-});
 
 const approveAuthRequestSchema = z.object({
   organizationId: z.string().min(1).max(200),
@@ -31,62 +19,13 @@ const approveAuthRequestSchema = z.object({
 });
 
 const registerForwardingTargetSchema = z.object({
+  deviceHostname: z.string().min(1).max(200),
   forwardTo: z.string().url(),
   maxAttempts: z.coerce.number().int().min(1).max(5).default(3),
   projectId: z.string().min(1).max(200),
 });
 
 const handler = createNextHonoHandler((app) => {
-  app.post("/cli/device/requests", async (context) => {
-    const body = await context.req.json();
-    const parsedBody = createAuthRequestSchema.safeParse(body);
-
-    if (!parsedBody.success) {
-      return context.json({ message: "Invalid device request payload." }, 400);
-    }
-
-    const request = await createCliDeviceAuthRequest(parsedBody.data);
-
-    return context.json({
-      deviceCode: request.deviceCode,
-      expiresAt: request.expiresAt.toISOString(),
-      intervalSeconds: request.intervalSeconds,
-      userCode: request.userCode,
-      verificationUri: request.verificationUri,
-    });
-  });
-
-  app.post("/cli/device/token", async (context) => {
-    const body = await context.req.json();
-    const parsedBody = exchangeAuthRequestSchema.safeParse(body);
-
-    if (!parsedBody.success) {
-      return context.json({ error: "invalid_request" }, 400);
-    }
-
-    const result = await exchangeCliDeviceAuthRequest(parsedBody.data);
-
-    if (!result.ok) {
-      const status =
-        result.reason === "pending"
-          ? 202
-          : result.reason === "invalid"
-            ? 400
-            : result.reason === "denied"
-              ? 403
-              : 401;
-
-      return context.json({ error: result.reason }, status);
-    }
-
-    return context.json({
-      accessToken: result.accessToken,
-      expiresAt: result.expiresAt.toISOString(),
-      organization: result.organization,
-      tokenType: "Bearer",
-    });
-  });
-
   app.post("/cli/device/approve", async (context) => {
     const session = await getBrowserSessionFromHeaders(context.req.raw.headers);
 
@@ -101,51 +40,64 @@ const handler = createNextHonoHandler((app) => {
       return context.json({ message: "Invalid approval payload." }, 400);
     }
 
-    const result = await approveCliDeviceAuthRequest({
-      organizationId: parsedBody.data.organizationId,
-      userCode: parsedBody.data.userCode.toUpperCase(),
-      userId: session.user.id,
+    const membership = await db.query.member.findFirst({
+      where: and(
+        eq(memberTable.organizationId, parsedBody.data.organizationId),
+        eq(memberTable.userId, session.user.id),
+      ),
     });
 
-    if (!result.ok) {
-      const status =
-        result.reason === "not_found"
-          ? 404
-          : result.reason === "forbidden"
-            ? 403
-            : result.reason === "expired" || result.reason === "consumed"
-              ? 409
-              : 400;
+    if (!membership) {
+      return context.json({ message: "forbidden" }, 403);
+    }
 
-      return context.json({ message: result.reason }, status);
+    await auth.api.setActiveOrganization({
+      headers: context.req.raw.headers,
+      body: {
+        organizationId: parsedBody.data.organizationId,
+      },
+    });
+
+    const approvalResponse = await auth.api
+      .deviceApprove({
+        body: {
+          userCode: parsedBody.data.userCode.toUpperCase(),
+        },
+        headers: context.req.raw.headers,
+      })
+      .catch(() => null);
+
+    const result = {
+      ok: Boolean(approvalResponse),
+      reason: "unknown" as const,
+    };
+
+    if (!result.ok) {
+      return context.json({ message: result.reason }, 400);
     }
 
     return context.json({ approved: true });
   });
 
   app.get("/cli/device/projects", async (context) => {
-    const session = await getCliDeviceSessionFromHeaders(
-      context.req.raw.headers,
-    );
+    const access = await getRequestOrganizationAccess(context.req.raw.headers);
 
-    if (!session) {
+    if (!access?.organization) {
       return context.json({ message: "Unauthorized." }, 401);
     }
 
-    const projects = await listCliAccessibleProjects(session.organization.id);
+    const projects = await listCliAccessibleProjects(access.organization.id);
 
     return context.json({
-      organization: session.organization,
+      organization: access.organization,
       projects,
     });
   });
 
   app.get("/cli/device/projects/:selector", async (context) => {
-    const session = await getCliDeviceSessionFromHeaders(
-      context.req.raw.headers,
-    );
+    const access = await getRequestOrganizationAccess(context.req.raw.headers);
 
-    if (!session) {
+    if (!access?.organization) {
       return context.json({ message: "Unauthorized." }, 401);
     }
 
@@ -156,7 +108,7 @@ const handler = createNextHonoHandler((app) => {
     }
 
     const project = await findCliAccessibleProject({
-      organizationId: session.organization.id,
+      organizationId: access.organization.id,
       selector,
     });
 
@@ -168,11 +120,9 @@ const handler = createNextHonoHandler((app) => {
   });
 
   app.get("/cli/device/events/:eventId", async (context) => {
-    const session = await getCliDeviceSessionFromHeaders(
-      context.req.raw.headers,
-    );
+    const access = await getRequestOrganizationAccess(context.req.raw.headers);
 
-    if (!session) {
+    if (!access?.organization) {
       return context.json({ message: "Unauthorized." }, 401);
     }
 
@@ -188,7 +138,7 @@ const handler = createNextHonoHandler((app) => {
 
     const event = await getCliAccessibleWebhookEvent({
       eventId,
-      organizationId: session.organization.id,
+      organizationId: access.organization.id,
       projectId,
     });
 
@@ -203,11 +153,9 @@ const handler = createNextHonoHandler((app) => {
   });
 
   app.post("/cli/device/forwarding-targets", async (context) => {
-    const session = await getCliDeviceSessionFromHeaders(
-      context.req.raw.headers,
-    );
+    const access = await getRequestOrganizationAccess(context.req.raw.headers);
 
-    if (!session) {
+    if (!access?.organization) {
       return context.json({ message: "Unauthorized." }, 401);
     }
 
@@ -222,10 +170,10 @@ const handler = createNextHonoHandler((app) => {
     }
 
     const target = await registerCliForwardingTarget({
-      deviceHostname: session.device.hostname,
+      deviceHostname: parsedBody.data.deviceHostname,
       forwardTo: parsedBody.data.forwardTo,
       maxAttempts: parsedBody.data.maxAttempts,
-      organizationId: session.organization.id,
+      organizationId: access.organization.id,
       projectId: parsedBody.data.projectId,
     });
 
@@ -239,9 +187,19 @@ const handler = createNextHonoHandler((app) => {
   });
 
   app.delete("/cli/device/session", async (context) => {
-    const revoked = await revokeCliDeviceSession(context.req.raw.headers);
+    const session = await auth.api.getSession({
+      headers: context.req.raw.headers,
+    });
 
-    return context.json({ revoked });
+    if (!session) {
+      return context.json({ revoked: false });
+    }
+
+    await auth.api.signOut({
+      headers: context.req.raw.headers,
+    });
+
+    return context.json({ revoked: true });
   });
 
   return app;

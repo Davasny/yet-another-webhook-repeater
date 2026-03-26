@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -44,8 +43,8 @@ export const CliDeviceApprovalForm = ({
   memberships,
   userCode,
 }: CliDeviceApprovalFormProps) => {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [isApproved, setIsApproved] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const form = useForm<{ organizationId: string }>({
     defaultValues: {
@@ -82,8 +81,21 @@ export const CliDeviceApprovalForm = ({
       return;
     }
 
-    router.refresh();
+    setIsApproved(true);
   });
+
+  if (isApproved) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Approved</CardTitle>
+          <CardDescription>
+            The CLI can finish sign-in now. Return to your terminal.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
 
   return (
     <Card>

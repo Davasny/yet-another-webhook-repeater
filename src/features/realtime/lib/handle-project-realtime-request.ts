@@ -77,42 +77,11 @@ export const handleProjectRealtimeRequest = async (request: Request) => {
     return createJsonResponse({ message: "Project not found." }, 404);
   }
 
-  const stream = createSseStream({
-    heartbeatIntervalMs: realtimeHeartbeatIntervalMs,
-    signal: request.signal,
-  });
-
-  const resumedFromEventId = request.headers.get("last-event-id");
-  const connectedEvent = createStreamConnectedRealtimeEvent({
-    heartbeatIntervalMs: realtimeHeartbeatIntervalMs,
-    projectId: project.id,
-    resumedFromEventId,
-    retryMs: realtimeRetryMs,
-  });
-
-  const unsubscribe = subscribeToProjectRealtime({
-    listener: (event) => {
-      void stream.sendEvent({
-        data: event,
-        event: event.type,
-        id: event.id,
-        retry: realtimeRetryMs,
-      });
-    },
-    projectId: project.id,
-  });
-  const unregisterConnection = registerProjectRealtimeConnection({
-    forwardTo,
-    projectId: project.id,
-    source,
-  });
-
-  console.debug("[realtime:sse] subscribe complete", {
-    ...logContext,
-    resolvedProjectId: project.id,
-  });
-
   let cleanedUp = false;
+  let stream: ReturnType<typeof createSseStream> | null = null;
+  let unsubscribe = () => {};
+  let unregisterConnection = () => {};
+
   const cleanup = () => {
     if (cleanedUp) {
       return;
@@ -125,8 +94,48 @@ export const handleProjectRealtimeRequest = async (request: Request) => {
     });
     unsubscribe();
     unregisterConnection();
-    stream.close();
+    stream?.close();
   };
+
+  stream = createSseStream({
+    heartbeatIntervalMs: realtimeHeartbeatIntervalMs,
+    onClose: cleanup,
+    signal: request.signal,
+  });
+
+  const resumedFromEventId = request.headers.get("last-event-id");
+  const connectedEvent = createStreamConnectedRealtimeEvent({
+    heartbeatIntervalMs: realtimeHeartbeatIntervalMs,
+    projectId: project.id,
+    resumedFromEventId,
+    retryMs: realtimeRetryMs,
+  });
+
+  unsubscribe = subscribeToProjectRealtime({
+    listener: (event) => {
+      if (!stream) {
+        return;
+      }
+
+      void stream.sendEvent({
+        data: event,
+        event: event.type,
+        id: event.id,
+        retry: realtimeRetryMs,
+      });
+    },
+    projectId: project.id,
+  });
+  unregisterConnection = registerProjectRealtimeConnection({
+    forwardTo,
+    projectId: project.id,
+    source,
+  });
+
+  console.debug("[realtime:sse] subscribe complete", {
+    ...logContext,
+    resolvedProjectId: project.id,
+  });
 
   request.signal.addEventListener("abort", cleanup, { once: true });
 

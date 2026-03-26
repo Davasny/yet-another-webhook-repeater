@@ -18,11 +18,13 @@ type SseEvent = {
 
 type CreateSseStreamOptions = {
   heartbeatIntervalMs: number;
+  onClose?: () => void;
   signal?: AbortSignal;
 };
 
 export const createSseStream = ({
   heartbeatIntervalMs,
+  onClose,
   signal,
 }: CreateSseStreamOptions) => {
   const stream = new TransformStream<Uint8Array, Uint8Array>();
@@ -39,6 +41,7 @@ export const createSseStream = ({
     closed = true;
     clearInterval(heartbeatHandle);
     signal?.removeEventListener("abort", close);
+    onClose?.();
 
     writeChain = writeChain.finally(async () => {
       await writer.close().catch(() => undefined);

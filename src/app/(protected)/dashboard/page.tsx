@@ -9,11 +9,9 @@ const DashboardPage = () => {
     <main className="flex flex-col gap-6">
       <PageHeader
         actions={
-          <>
-            <Button asChild>
-              <Link href="#projects">Open projects</Link>
-            </Button>
-          </>
+          <Button asChild>
+            <Link href="#projects">Open projects</Link>
+          </Button>
         }
         badge="Live workspace"
         breadcrumbItems={[{ href: "/dashboard", label: "Dashboard" }]}

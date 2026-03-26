@@ -1,10 +1,10 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { organization } from "better-auth/plugins";
+import { bearer, deviceAuthorization, organization } from "better-auth/plugins";
 
+import * as authSchema from "@/features/auth/db";
 import { env } from "@/lib/config/env";
 import { db } from "@/lib/db/client";
-import * as schema from "../db";
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
@@ -12,7 +12,7 @@ export const auth = betterAuth({
   trustedOrigins: [env.NEXT_PUBLIC_APP_URL],
   database: drizzleAdapter(db, {
     provider: "pg",
-    schema: schema,
+    schema: authSchema,
   }),
   socialProviders: {
     github: {
@@ -22,6 +22,10 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    bearer(),
+    deviceAuthorization({
+      verificationUri: "/cli/device",
+    }),
     organization({
       schema: {
         organization: {

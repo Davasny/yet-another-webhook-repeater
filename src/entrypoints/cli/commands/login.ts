@@ -1,9 +1,8 @@
-import os from "node:os";
-
 import open from "open";
-
 import { apiRequest, CliApiError } from "@/entrypoints/cli/api-client";
+import { createCliAuthClient } from "@/entrypoints/cli/auth-client";
 import { readCliConfig, writeCliConfig } from "@/entrypoints/cli/config";
+import { cliDeviceClientId } from "@/features/cli-devices/lib/constants";
 
 const sleep = (durationMs: number) => {
   return new Promise((resolve) => setTimeout(resolve, durationMs));
@@ -11,28 +10,6 @@ const sleep = (durationMs: number) => {
 
 type LoginOptions = {
   baseUrl?: string;
-};
-
-type CreateDeviceRequestResponse = {
-  deviceCode: string;
-  expiresAt: string;
-  intervalSeconds: number;
-  userCode: string;
-  verificationUri: string;
-};
-
-type ExchangeDeviceRequestResponse = {
-  accessToken: string;
-  expiresAt: string;
-  organization: {
-    id: string;
-    name: string;
-  } | null;
-  tokenType: string;
-};
-
-type PendingExchangeResponse = {
-  error: string;
 };
 
 type CliProjectsResponse = {
@@ -51,81 +28,99 @@ type CliProjectsResponse = {
 export const runLoginCommand = async (options: LoginOptions) => {
   const config = await readCliConfig();
   const baseUrl = options.baseUrl ?? config.baseUrl;
-  const createResponse = await apiRequest<CreateDeviceRequestResponse>(
-    baseUrl,
-    "/api/cli/device/requests",
+  const authClient = createCliAuthClient(baseUrl);
+  const { data: codeResponse, error: codeError } = await authClient.device.code(
     {
-      body: {
-        deviceIdentifier: config.deviceIdentifier,
-        displayName: `${os.hostname()} (${process.platform})`,
-        hostname: os.hostname(),
-        platform: `${process.platform}/${process.arch}`,
-      },
+      client_id: cliDeviceClientId,
+      scope: "openid profile email",
     },
   );
 
-  console.info(`Open: ${createResponse.verificationUri}`);
-  console.info(`Code: ${createResponse.userCode}`);
+  if (codeError || !codeResponse) {
+    throw new Error(
+      codeError?.error_description ?? "Failed to request device authorization.",
+    );
+  }
+
+  const verificationUri =
+    codeResponse.verification_uri_complete ?? codeResponse.verification_uri;
+
+  console.info(`Open: ${verificationUri}`);
+  console.info(`Code: ${codeResponse.user_code}`);
   console.info(
     "Approve the request in a browser already signed in with GitHub.",
   );
 
-  await open(createResponse.verificationUri).catch(() => undefined);
+  await open(verificationUri).catch(() => undefined);
 
-  const expiresAtMs = new Date(createResponse.expiresAt).getTime();
+  const expiresAtMs = Date.now() + codeResponse.expires_in * 1000;
+  let pollingIntervalSeconds = codeResponse.interval ?? 5;
 
   while (Date.now() < expiresAtMs) {
-    await sleep(createResponse.intervalSeconds * 1000);
+    await sleep(pollingIntervalSeconds * 1000);
 
     try {
-      const tokenUrl = new URL("/api/cli/device/token", baseUrl);
-      const response = await fetch(tokenUrl, {
-        body: JSON.stringify({
-          deviceCode: createResponse.deviceCode,
-        }),
-        headers: {
-          "content-type": "application/json",
-        },
-        method: "POST",
-      });
-      const payload = (await response.json()) as
-        | ExchangeDeviceRequestResponse
-        | PendingExchangeResponse;
+      const { data: tokenResponse, error: tokenError } =
+        await authClient.device.token({
+          client_id: cliDeviceClientId,
+          device_code: codeResponse.device_code,
+          grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+        });
 
-      if (response.status === 202) {
+      if (tokenError?.error === "authorization_pending") {
         continue;
       }
 
-      if (!response.ok) {
-        throw new CliApiError(
-          `Request failed with status ${response.status} for ${tokenUrl.toString()}.`,
-          response.status,
-          payload,
-        );
+      if (tokenError?.error === "slow_down") {
+        pollingIntervalSeconds += 5;
+        continue;
       }
 
-      const exchangeResponse = payload as ExchangeDeviceRequestResponse;
+      if (tokenError) {
+        if (tokenError.error === "expired_token") {
+          throw new Error("Device code expired before approval completed.");
+        }
+
+        if (tokenError.error === "access_denied") {
+          throw new Error("Device approval was denied.");
+        }
+
+        throw new Error(tokenError.error_description ?? tokenError.error);
+      }
+
+      if (!tokenResponse?.access_token) {
+        throw new Error(
+          "Missing access token in device authorization response.",
+        );
+      }
 
       await writeCliConfig({
         ...config,
         baseUrl,
-        organizationId: exchangeResponse.organization?.id,
-        organizationName: exchangeResponse.organization?.name,
-        sessionExpiresAt: exchangeResponse.expiresAt,
-        sessionToken: exchangeResponse.accessToken,
+        sessionExpiresAt: new Date(
+          Date.now() + tokenResponse.expires_in * 1000,
+        ).toISOString(),
+        sessionToken: tokenResponse.access_token,
       });
 
-      console.info(
-        `Signed in${exchangeResponse.organization ? ` to ${exchangeResponse.organization.name}` : ""}.`,
-      );
+      console.info("Signed in.");
 
       const projectsResponse = await apiRequest<CliProjectsResponse>(
         baseUrl,
         "/api/cli/device/projects",
         {
-          accessToken: exchangeResponse.accessToken,
+          accessToken: tokenResponse.access_token,
         },
       );
+
+      await writeCliConfig({
+        ...config,
+        baseUrl,
+        sessionExpiresAt: new Date(
+          Date.now() + tokenResponse.expires_in * 1000,
+        ).toISOString(),
+        sessionToken: tokenResponse.access_token,
+      });
 
       if (projectsResponse.projects.length === 0) {
         console.info("No projects found for this organization yet.");
@@ -145,18 +140,6 @@ export const runLoginCommand = async (options: LoginOptions) => {
       }
 
       const payload = error.payload as { error?: string } | null;
-
-      if (payload?.error === "expired") {
-        throw new Error("Device code expired before approval completed.");
-      }
-
-      if (payload?.error === "denied") {
-        throw new Error("Device approval was denied.");
-      }
-
-      if (payload?.error === "consumed") {
-        throw new Error("This device code was already exchanged.");
-      }
 
       throw new Error(payload?.error ?? error.message);
     }

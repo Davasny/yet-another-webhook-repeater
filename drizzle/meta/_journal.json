@@ -22,6 +22,20 @@
       "when": 1774552965660,
       "tag": "0002_lucky_juggernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1774557211779,
+      "tag": "0003_lumpy_goliath",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1774560045334,
+      "tag": "0004_robust_blonde_phantom",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { hostname as getHostname } from "node:os";
 import { EventSource } from "eventsource";
 
 import {
@@ -143,6 +144,7 @@ const registerForwardingTarget = async ({
     {
       accessToken,
       body: {
+        deviceHostname: getHostname(),
         forwardTo,
         maxAttempts,
         projectId,

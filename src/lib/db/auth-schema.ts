@@ -1,5 +1,6 @@
 import {
   account,
+  deviceCode,
   invitation,
   member,
   organization,
@@ -10,6 +11,7 @@ import {
 
 export {
   account as accountTable,
+  deviceCode as deviceCodeTable,
   invitation as invitationTable,
   member as memberTable,
   organization as organizationTable,
@@ -22,6 +24,7 @@ export const authSchema = {
   user,
   session,
   account,
+  deviceCode,
   verification,
   organization,
   member,

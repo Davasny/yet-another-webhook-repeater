@@ -7,8 +7,6 @@ type CliLocalConfig = {
   baseUrl: string;
   deviceIdentifier: string;
   lastProjectSelector?: string;
-  organizationId?: string;
-  organizationName?: string;
   sessionExpiresAt?: string;
   sessionToken?: string;
 };
@@ -22,8 +20,6 @@ const normalizeConfig = (value: Partial<CliLocalConfig> | null | undefined) => {
     baseUrl: value?.baseUrl ?? defaultBaseUrl,
     deviceIdentifier: value?.deviceIdentifier ?? randomUUID(),
     lastProjectSelector: value?.lastProjectSelector,
-    organizationId: value?.organizationId,
-    organizationName: value?.organizationName,
     sessionExpiresAt: value?.sessionExpiresAt,
     sessionToken: value?.sessionToken,
   } satisfies CliLocalConfig;
@@ -55,8 +51,6 @@ export const clearCliSession = async () => {
 
   return writeCliConfig({
     ...config,
-    organizationId: undefined,
-    organizationName: undefined,
     sessionExpiresAt: undefined,
     sessionToken: undefined,
   });

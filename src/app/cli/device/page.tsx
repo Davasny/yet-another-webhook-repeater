@@ -3,26 +3,26 @@ import { redirect } from "next/navigation";
 import { PublicSpotlight } from "@/components/shell/PublicSpotlight";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { getSession } from "@/features/auth/lib/get-session";
 import { CliDeviceApprovalForm } from "@/features/cli-devices/components/CliDeviceApprovalForm";
-import { getCliDeviceAuthRequestByUserCode } from "@/features/cli-devices/lib/device-auth";
 import { getUserMemberships } from "@/features/organizations/lib/get-user-memberships";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
+import { env } from "@/lib/config/env";
 
 type CliDevicePageProps = {
   searchParams: Promise<{
+    user_code?: string;
     userCode?: string;
   }>;
 };
 
 const CliDevicePage = async ({ searchParams }: CliDevicePageProps) => {
   const params = await searchParams;
-  const userCode = params.userCode?.toUpperCase();
+  const userCode = (params.userCode ?? params.user_code)?.toUpperCase();
 
   if (!userCode) {
     return (
@@ -52,17 +52,23 @@ const CliDevicePage = async ({ searchParams }: CliDevicePageProps) => {
 
   if (!session) {
     redirect(
-      `/?next=${encodeURIComponent(`/cli/device?userCode=${userCode}`)}`,
+      `/?next=${encodeURIComponent(`/cli/device?user_code=${userCode}`)}`,
     );
   }
 
-  const [request, memberships, currentOrganization] = await Promise.all([
-    getCliDeviceAuthRequestByUserCode(userCode),
-    getUserMemberships(session.user.id),
-    resolveCurrentOrganizationFromRequest(session.session, session.user),
-  ]);
+  const [verificationResponse, memberships, currentOrganization] =
+    await Promise.all([
+      fetch(
+        `${env.BETTER_AUTH_URL}/api/auth/device?user_code=${encodeURIComponent(userCode)}`,
+        {
+          cache: "no-store",
+        },
+      ),
+      getUserMemberships(session.user.id),
+      resolveCurrentOrganizationFromRequest(session.session, session.user),
+    ]);
 
-  if (!request) {
+  if (!verificationResponse.ok) {
     return (
       <main>
         <PublicSpotlight
@@ -97,59 +103,17 @@ const CliDevicePage = async ({ searchParams }: CliDevicePageProps) => {
               <CardHeader>
                 <CardTitle>CLI device sign-in</CardTitle>
                 <CardDescription>
-                  Device {request.deviceDisplayName} on {request.deviceHostname}{" "}
-                  ({request.devicePlatform}) is waiting for approval.
+                  A CLI session is waiting for approval for code {userCode}.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col gap-2 text-sm text-muted-foreground">
-                <span>
-                  Approval requires an active browser session through GitHub.
-                </span>
-                <span>Expires at {request.expiresAt.toLocaleString()}.</span>
-              </CardContent>
             </Card>
 
-            {request.status === "pending" && defaultOrganizationId ? (
+            {defaultOrganizationId ? (
               <CliDeviceApprovalForm
                 defaultOrganizationId={defaultOrganizationId}
                 memberships={memberships}
-                userCode={request.userCode}
+                userCode={userCode}
               />
-            ) : null}
-
-            {request.status === "approved" ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Approved</CardTitle>
-                  <CardDescription>
-                    The CLI can finish sign-in now. Return to your terminal.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-            ) : null}
-
-            {request.status === "consumed" ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Already connected</CardTitle>
-                  <CardDescription>
-                    This device already exchanged its authorization. Run login
-                    again to create a new session.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-            ) : null}
-
-            {request.status === "expired" ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Expired</CardTitle>
-                  <CardDescription>
-                    This device code expired. Start a new login flow from the
-                    CLI.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
             ) : null}
           </div>
         }

@@ -34,8 +34,6 @@ export const readRequiredSessionConfig =
     baseUrl: string;
     deviceIdentifier: string;
     lastProjectSelector?: string;
-    organizationId?: string;
-    organizationName?: string;
     sessionExpiresAt: string;
     sessionToken: string;
   }>;
