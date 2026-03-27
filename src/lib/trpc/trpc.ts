@@ -1,6 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 
+import { isOrganizationOwnerRole } from "@/features/organizations/lib/is-organization-owner-role";
 import type { TrpcContext } from "@/lib/trpc/create-context";
 
 const t = initTRPC.context<TrpcContext>().create({
@@ -48,3 +49,22 @@ export const organizationProcedure = protectedProcedure.use(({ ctx, next }) => {
     },
   });
 });
+
+export const organizationAdminProcedure = organizationProcedure.use(
+  ({ ctx, next }) => {
+    if (!isOrganizationOwnerRole(ctx.membership.role)) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Only owners can perform this action.",
+      });
+    }
+
+    return next({
+      ctx: {
+        ...ctx,
+        membership: ctx.membership,
+        organization: ctx.organization,
+      },
+    });
+  },
+);

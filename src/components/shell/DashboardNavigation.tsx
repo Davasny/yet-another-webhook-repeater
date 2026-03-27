@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, Menu, MoreHorizontal } from "lucide-react";
+import { LayoutDashboard, Menu, MoreHorizontal, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -38,6 +38,12 @@ const navigationItems = [
     icon: LayoutDashboard,
     label: "Dashboard",
     match: /^\/dashboard(?:$|\/)/,
+  },
+  {
+    href: "/organization/settings",
+    icon: Users,
+    label: "Organization settings",
+    match: /^\/organization\/settings(?:$|\/)/,
   },
 ];
 
