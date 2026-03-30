@@ -39,6 +39,14 @@ const getWebhookEventProjectFilter = ({
   );
 };
 
+const getWebhookEventPayloadSearchFilter = (searchText: string) => {
+  if (searchText.length === 0) {
+    return null;
+  }
+
+  return sql`coalesce(${webhookEventTable.bodyParsed}::text, ${webhookEventTable.bodyRaw}) ilike ${`%${searchText}%`}`;
+};
+
 const getWebhookEventRecord = async ({
   eventId,
   projectId,
@@ -98,10 +106,16 @@ export const webhookEventsRouter = createTrpcRouter({
         });
       }
 
-      const whereClause = getWebhookEventProjectFilter({
+      const projectFilter = getWebhookEventProjectFilter({
         favoritesOnly: input.favoritesOnly,
         projectId: input.projectId,
       });
+      const payloadSearchFilter = getWebhookEventPayloadSearchFilter(
+        input.searchText,
+      );
+      const whereClause = payloadSearchFilter
+        ? and(projectFilter, payloadSearchFilter)
+        : projectFilter;
       const offset = (input.page - 1) * input.pageSize;
       const [totalResult] = await db
         .select({
