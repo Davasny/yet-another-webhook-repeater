@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getProjectIngestUrl } from "@/features/projects/lib/get-project-ingest-url";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 export const ProjectList = () => {
   const trpc = useTRPC();

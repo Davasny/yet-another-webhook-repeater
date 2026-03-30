@@ -25,7 +25,7 @@ import {
   type AddOrganizationMemberInput,
   addOrganizationMemberInputSchema,
 } from "@/features/organizations/schemas/add-organization-member-input-schema";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type AddOrganizationMemberFormProps = {
   canManageMembers: boolean;

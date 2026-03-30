@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { ThemeToggle } from "@/components/shell/ThemeToggle";
+import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,8 +21,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { OrganizationSidebarSwitcher } from "@/features/organizations/components/OrganizationSidebarSwitcher";
-import { ProjectSidebarList } from "@/features/projects/components/ProjectSidebarList";
+import { OrganizationSidebarSwitcher } from "@/features/organizations/components/organization-sidebar-switcher";
+import { ProjectSidebarList } from "@/features/projects/components/project-sidebar-list";
 import { cn } from "@/lib/utils";
 
 type DashboardNavigationProps = {
@@ -47,7 +47,7 @@ const navigationItems = [
   },
 ];
 
-const initialsFromName = (name: string) => {
+const getInitialsFromName = (name: string) => {
   const parts = name.trim().split(/\s+/).slice(0, 2);
 
   return parts.map((part) => part[0]?.toUpperCase() ?? "").join("");
@@ -100,7 +100,7 @@ const NavigationContent = ({
               className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition hover:bg-accent"
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
-                {initialsFromName(userName)}
+                {getInitialsFromName(userName)}
               </div>
               <div className="flex flex-col gap-0.5 min-w-0 flex-1">
                 <span className="text-sm font-medium text-foreground truncate">

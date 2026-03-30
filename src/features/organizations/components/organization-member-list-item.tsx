@@ -10,8 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { OrganizationRoleBadge } from "@/features/organizations/components/OrganizationRoleBadge";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { OrganizationRoleBadge } from "@/features/organizations/components/organization-role-badge";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type OrganizationMemberListItemProps = {
   canManageMembers: boolean;

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { PublicSpotlight } from "@/components/shell/PublicSpotlight";
+import { PublicSpotlight } from "@/components/shell/public-spotlight";
 import {
   Card,
   CardContent,
@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { GitHubLoginButton } from "@/features/auth/components/GitHubLoginButton";
+import { GithubLoginButton } from "@/features/auth/components/github-login-button";
 import { getSession } from "@/features/auth/lib/get-session";
 
 type HomePageProps = {
@@ -30,7 +30,7 @@ const HomePage = async ({ searchParams }: HomePageProps) => {
       <PublicSpotlight
         actions={
           <div className="flex flex-col gap-4">
-            <GitHubLoginButton redirectTo={redirectTo} />
+            <GithubLoginButton redirectTo={redirectTo} />
             <div className="grid gap-4 sm:grid-cols-3">
               <Card>
                 <CardHeader>

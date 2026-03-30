@@ -25,13 +25,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { ForwardingTargetsPanel } from "@/features/forwarding-targets/components/ForwardingTargetsPanel";
+import { ForwardingTargetsPanel } from "@/features/forwarding-targets/components/forwarding-targets-panel";
 import { getProjectIngestUrl } from "@/features/projects/lib/get-project-ingest-url";
 import {
   type UpdateProjectInput,
   updateProjectInputSchema,
 } from "@/features/projects/schemas/update-project-input-schema";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type ProjectSettingsFormProps = {
   initialName: string;

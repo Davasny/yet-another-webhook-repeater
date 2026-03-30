@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { FormErrorMessage } from "@/components/ui/form-error-message/form-error-message";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 export type ReplayEventTarget = {
   id: string;

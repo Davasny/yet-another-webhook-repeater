@@ -15,13 +15,13 @@ import {
 import { InfoTile } from "@/components/ui/info-tile/info-tile";
 import { InfoTileLabel } from "@/components/ui/info-tile/info-tile-label";
 import { InfoTileValue } from "@/components/ui/info-tile/info-tile-value";
-import { RealtimeStatusPill } from "@/features/realtime/components/RealtimeStatusPill";
+import { RealtimeStatusPill } from "@/features/realtime/components/realtime-status-pill";
 import { useProjectRealtimeStream } from "@/features/realtime/hooks/use-project-realtime-stream";
-import { ReplayEventPanel } from "@/features/replay/components/ReplayEventPanel";
-import { EventHeadersViewer } from "@/features/webhook-events/components/EventHeadersViewer";
-import { EventPayloadViewer } from "@/features/webhook-events/components/EventPayloadViewer";
-import { WebhookEventDeliveriesPanel } from "@/features/webhook-events/components/WebhookEventDeliveriesPanel";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { ReplayEventPanel } from "@/features/replay/components/replay-event-panel";
+import { EventHeadersViewer } from "@/features/webhook-events/components/event-headers-viewer";
+import { EventPayloadViewer } from "@/features/webhook-events/components/event-payload-viewer";
+import { WebhookEventDeliveriesPanel } from "@/features/webhook-events/components/webhook-event-deliveries-panel";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type WebhookEventDetailProps = {
   eventId: string;

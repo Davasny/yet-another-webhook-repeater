@@ -25,7 +25,7 @@ import {
   type CreateProjectInput,
   createProjectInputSchema,
 } from "@/features/projects/schemas/create-project-input-schema";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 export const CreateProjectForm = () => {
   const trpc = useTRPC();

@@ -6,7 +6,7 @@ import { DataTableShell } from "@/components/ui/data-table-shell/data-table-shel
 import {
   type WebhookEventDelivery,
   WebhookEventDeliveryRow,
-} from "@/features/webhook-events/components/WebhookEventDeliveryRow";
+} from "@/features/webhook-events/components/webhook-event-delivery-row";
 
 type WebhookEventDeliveriesPanelProps = {
   deliveries: WebhookEventDelivery[];

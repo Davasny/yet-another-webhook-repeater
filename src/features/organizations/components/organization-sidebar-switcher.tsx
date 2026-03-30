@@ -20,8 +20,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { CreateOrganizationForm } from "@/features/organizations/components/CreateOrganizationForm";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { CreateOrganizationForm } from "@/features/organizations/components/create-organization-form";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 const CREATE_VALUE = "__create__";
 

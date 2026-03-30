@@ -13,9 +13,9 @@ import {
 import { InfoTile } from "@/components/ui/info-tile/info-tile";
 import { InfoTileLabel } from "@/components/ui/info-tile/info-tile-label";
 import { InfoTileValue } from "@/components/ui/info-tile/info-tile-value";
-import { CreateOrganizationForm } from "@/features/organizations/components/CreateOrganizationForm";
-import { OrganizationSwitcher } from "@/features/organizations/components/OrganizationSwitcher";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { CreateOrganizationForm } from "@/features/organizations/components/create-organization-form";
+import { OrganizationSwitcher } from "@/features/organizations/components/organization-switcher";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 export const OrganizationDashboard = () => {
   const trpc = useTRPC();

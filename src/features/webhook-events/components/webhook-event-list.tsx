@@ -13,10 +13,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { RealtimeStatusPill } from "@/features/realtime/components/RealtimeStatusPill";
+import { RealtimeStatusPill } from "@/features/realtime/components/realtime-status-pill";
 import { useProjectRealtimeStream } from "@/features/realtime/hooks/use-project-realtime-stream";
-import { WebhookEventListItem } from "@/features/webhook-events/components/WebhookEventListItem";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { WebhookEventListItem } from "@/features/webhook-events/components/webhook-event-list-item";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type WebhookEventListProps = {
   projectId: string;

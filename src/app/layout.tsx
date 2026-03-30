@@ -1,7 +1,7 @@
 import { Roboto, Roboto_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
-import { AppProviders } from "@/components/providers/AppProviders";
+import { AppProviders } from "@/components/providers/app-providers";
 
 import "./globals.css";
 

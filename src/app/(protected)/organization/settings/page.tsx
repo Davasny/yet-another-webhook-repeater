@@ -1,6 +1,6 @@
-import { PageHeader } from "@/components/shell/PageHeader";
-import { OrganizationGeneralSettings } from "@/features/organizations/components/OrganizationGeneralSettings";
-import { OrganizationMembersSettings } from "@/features/organizations/components/OrganizationMembersSettings";
+import { PageHeader } from "@/components/shell/page-header";
+import { OrganizationGeneralSettings } from "@/features/organizations/components/organization-general-settings";
+import { OrganizationMembersSettings } from "@/features/organizations/components/organization-members-settings";
 
 const OrganizationSettingsPage = () => {
   return (

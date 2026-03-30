@@ -1,8 +1,8 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { CreateProjectForm } from "@/features/projects/components/CreateProjectForm";
-import { ProjectList } from "@/features/projects/components/ProjectList";
+import { CreateProjectForm } from "@/features/projects/components/create-project-form";
+import { ProjectList } from "@/features/projects/components/project-list";
 
 export const ProjectsDashboard = () => {
   return (

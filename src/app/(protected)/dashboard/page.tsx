@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { PageHeader } from "@/components/shell/PageHeader";
+import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
-import { ProjectsDashboard } from "@/features/projects/components/ProjectsDashboard";
+import { ProjectsDashboard } from "@/features/projects/components/projects-dashboard";
 
 const DashboardPage = () => {
   return (

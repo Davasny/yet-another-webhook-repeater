@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { ProjectSidebarListItem } from "@/features/projects/components/ProjectSidebarListItem";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { ProjectSidebarListItem } from "@/features/projects/components/project-sidebar-list-item";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type ProjectSidebarListProps = {
   pathname: string;

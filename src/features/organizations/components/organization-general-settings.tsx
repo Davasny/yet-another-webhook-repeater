@@ -26,7 +26,7 @@ import {
   type UpdateOrganizationInput,
   updateOrganizationInputSchema,
 } from "@/features/organizations/schemas/update-organization-input-schema";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type OrganizationGeneralSettingsFormProps = {
   canManageSettings: boolean;

@@ -25,7 +25,7 @@ import {
   type CreateOrganizationInput,
   createOrganizationInputSchema,
 } from "@/features/organizations/schemas/create-organization-input-schema";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type CreateOrganizationFormProps = {
   mode?: "card" | "plain";

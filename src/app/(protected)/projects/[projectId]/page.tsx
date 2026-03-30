@@ -2,14 +2,14 @@ import { Settings } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { PageHeader } from "@/components/shell/PageHeader";
+import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
-import { ForwardingTargetsPanel } from "@/features/forwarding-targets/components/ForwardingTargetsPanel";
+import { ForwardingTargetsPanel } from "@/features/forwarding-targets/components/forwarding-targets-panel";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
 import { getProjectById } from "@/features/projects/lib/get-project-by-id";
 import { getProjectIngestUrl } from "@/features/projects/lib/get-project-ingest-url";
-import { WebhookEventList } from "@/features/webhook-events/components/WebhookEventList";
+import { WebhookEventList } from "@/features/webhook-events/components/webhook-event-list";
 
 type ProjectOverviewPageProps = {
   params: Promise<{

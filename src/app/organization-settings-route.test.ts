@@ -11,7 +11,7 @@ describe("organization settings navigation", () => {
   it("uses Organization settings label for sidebar item", () => {
     const navigationFilePath = join(
       repositoryRoot,
-      "src/components/shell/DashboardNavigation.tsx",
+      "src/components/shell/dashboard-navigation.tsx",
     );
     const navigationFileContent = readFileSync(navigationFilePath, "utf8");
 

@@ -29,7 +29,7 @@ import {
   type UpdateForwardingTargetFormValues,
   updateForwardingTargetFormSchema,
 } from "@/features/forwarding-targets/components/update-forwarding-target-form-schema";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type ForwardingTargetEditDialogProps = {
   isOpen: boolean;

@@ -15,8 +15,8 @@ import {
 import { DataTableHeadCell } from "@/components/ui/data-table-shell/data-table-head-cell";
 import { DataTableShell } from "@/components/ui/data-table-shell/data-table-shell";
 import { FormErrorMessage } from "@/components/ui/form-error-message/form-error-message";
-import { ReplayEventTargetRow } from "@/features/replay/components/ReplayEventTargetRow";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { ReplayEventTargetRow } from "@/features/replay/components/replay-event-target-row";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type ReplayEventPanelProps = {
   eventId: string;

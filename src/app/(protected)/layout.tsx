@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { DashboardNavigation } from "@/components/shell/DashboardNavigation";
-import { SignOutButton } from "@/features/auth/components/SignOutButton";
+import { DashboardNavigation } from "@/components/shell/dashboard-navigation";
+import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
 

@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 
-import { PageHeader } from "@/components/shell/PageHeader";
+import { PageHeader } from "@/components/shell/page-header";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
-import { ProjectSettingsForm } from "@/features/projects/components/ProjectSettingsForm";
+import { ProjectSettingsForm } from "@/features/projects/components/project-settings-form";
 import { getProjectById } from "@/features/projects/lib/get-project-by-id";
 
 type ProjectSettingsPageProps = {

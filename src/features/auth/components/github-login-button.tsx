@@ -10,7 +10,7 @@ type GitHubLoginButtonProps = {
   redirectTo: string;
 };
 
-export const GitHubLoginButton = ({ redirectTo }: GitHubLoginButtonProps) => {
+export const GithubLoginButton = ({ redirectTo }: GitHubLoginButtonProps) => {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 

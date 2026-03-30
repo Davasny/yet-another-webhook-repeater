@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { WebhookEventDeliveryAttemptRow } from "@/features/webhook-events/components/WebhookEventDeliveryAttemptRow";
+import { WebhookEventDeliveryAttemptRow } from "@/features/webhook-events/components/webhook-event-delivery-attempt-row";
 
 export type WebhookEventDelivery = {
   attempts: {

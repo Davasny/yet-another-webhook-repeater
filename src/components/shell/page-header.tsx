@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import {
   BreadcrumbTrail,
   type BreadcrumbTrailItem,
-} from "@/components/shell/BreadcrumbTrail";
+} from "@/components/shell/breadcrumb-trail";
 import { Badge } from "@/components/ui/badge";
 
 type PageHeaderProps = {

@@ -28,7 +28,7 @@ import {
 import { ForwardingTargetCard } from "@/features/forwarding-targets/components/forwarding-target-card";
 import { ForwardingTargetEditDialog } from "@/features/forwarding-targets/components/forwarding-target-edit-dialog";
 import { ForwardingTargetTableRow } from "@/features/forwarding-targets/components/forwarding-target-table-row";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type ForwardingTargetsPanelProps = {
   projectId: string;

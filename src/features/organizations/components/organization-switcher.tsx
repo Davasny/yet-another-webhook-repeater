@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FormErrorMessage } from "@/components/ui/form-error-message/form-error-message";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 export const OrganizationSwitcher = () => {
   const trpc = useTRPC();

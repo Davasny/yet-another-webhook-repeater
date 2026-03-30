@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { FormErrorMessage } from "@/components/ui/form-error-message/form-error-message";
 import { Switch } from "@/components/ui/switch";
 import type { ForwardingTarget } from "@/features/forwarding-targets/components/forwarding-target";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 type ForwardingTargetTableRowProps = {
   onEdit: () => void;

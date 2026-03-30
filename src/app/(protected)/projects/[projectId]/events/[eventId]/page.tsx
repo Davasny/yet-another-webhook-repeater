@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 
-import { PageHeader } from "@/components/shell/PageHeader";
+import { PageHeader } from "@/components/shell/page-header";
 import { getRequiredSession } from "@/features/auth/lib/get-required-session";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
 import { getProjectById } from "@/features/projects/lib/get-project-by-id";
-import { WebhookEventDetail } from "@/features/webhook-events/components/WebhookEventDetail";
+import { WebhookEventDetail } from "@/features/webhook-events/components/webhook-event-detail";
 
 type ProjectEventDetailPageProps = {
   params: Promise<{

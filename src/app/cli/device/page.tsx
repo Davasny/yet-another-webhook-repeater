@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { PublicSpotlight } from "@/components/shell/PublicSpotlight";
+import { PublicSpotlight } from "@/components/shell/public-spotlight";
 import {
   Card,
   CardDescription,
@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getSession } from "@/features/auth/lib/get-session";
-import { CliDeviceApprovalForm } from "@/features/cli-devices/components/CliDeviceApprovalForm";
+import { CliDeviceApprovalForm } from "@/features/cli-devices/components/cli-device-approval-form";
 import { getUserMemberships } from "@/features/organizations/lib/get-user-memberships";
 import { resolveCurrentOrganizationFromRequest } from "@/features/organizations/lib/resolve-current-organization";
 import { env } from "@/lib/config/env";

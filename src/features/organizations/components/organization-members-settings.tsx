@@ -9,9 +9,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { AddOrganizationMemberForm } from "@/features/organizations/components/AddOrganizationMemberForm";
-import { OrganizationMemberListItem } from "@/features/organizations/components/OrganizationMemberListItem";
-import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
+import { AddOrganizationMemberForm } from "@/features/organizations/components/add-organization-member-form";
+import { OrganizationMemberListItem } from "@/features/organizations/components/organization-member-list-item";
+import { useTRPC } from "@/lib/trpc/trpc-react-provider";
 
 export const OrganizationMembersSettings = () => {
   const trpc = useTRPC();
