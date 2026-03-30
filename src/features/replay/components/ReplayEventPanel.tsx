@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,21 +12,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  type ReplayEventTarget,
-  ReplayEventTargetRow,
-} from "@/features/replay/components/ReplayEventTargetRow";
+import { DataTableHeadCell } from "@/components/ui/data-table-shell/data-table-head-cell";
+import { DataTableShell } from "@/components/ui/data-table-shell/data-table-shell";
+import { FormErrorMessage } from "@/components/ui/form-error-message/form-error-message";
+import { ReplayEventTargetRow } from "@/features/replay/components/ReplayEventTargetRow";
 import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
 
 type ReplayEventPanelProps = {
   eventId: string;
   projectId: string;
-};
-
-const MutationError = ({ children }: { children: string | undefined }) => {
-  return children ? (
-    <p className="text-sm font-medium text-destructive">{children}</p>
-  ) : null;
 };
 
 export const ReplayEventPanel = ({
@@ -34,13 +29,17 @@ export const ReplayEventPanel = ({
 }: ReplayEventPanelProps) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const [latestReplay, setLatestReplay] = useState<{
+    replayedAt: Date;
+    targetCount: number;
+  } | null>(null);
   const replay = useQuery(
     trpc.replay.listForEvent.queryOptions({
       eventId,
       projectId,
     }),
   );
-  const runReplay = useMutation(
+  const runReplayAll = useMutation(
     trpc.replay.runSingleEvent.mutationOptions({
       onSuccess: async () => {
         await queryClient.invalidateQueries();
@@ -49,25 +48,16 @@ export const ReplayEventPanel = ({
   );
 
   const eligibleTargets = replay.data?.eligibleTargets ?? [];
-  const handleReplay = async (targetIds: string[]) => {
-    await runReplay.mutateAsync({
+  const handleReplayAll = async () => {
+    const result = await runReplayAll.mutateAsync({
       eventId,
       projectId,
-      targetIds,
+      targetIds: eligibleTargets.map((target) => target.id),
     });
-  };
 
-  const isReplayPendingForTargets = (targets: ReplayEventTarget[]) => {
-    if (!runReplay.isPending || !runReplay.variables) {
-      return false;
-    }
-
-    if (runReplay.variables.targetIds.length !== targets.length) {
-      return false;
-    }
-
-    return targets.every((target) => {
-      return runReplay.variables.targetIds.includes(target.id);
+    setLatestReplay({
+      replayedAt: result.replayedAt,
+      targetCount: result.targetCount,
     });
   };
 
@@ -99,48 +89,54 @@ export const ReplayEventPanel = ({
         ) : null}
         {eligibleTargets.length > 0 ? (
           <>
-            <div className="overflow-x-auto rounded-md border border-border/70 bg-background/60">
-              <table className="w-full min-w-[36rem] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-border/70 text-left text-muted-foreground">
-                    <th className="px-4 py-3 font-medium">Target</th>
-                    <th className="px-4 py-3 font-medium">Endpoint URL</th>
-                    <th className="px-4 py-3 font-medium text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {eligibleTargets.map((target) => (
-                    <ReplayEventTargetRow
-                      isPending={isReplayPendingForTargets([target])}
-                      key={target.id}
-                      onReplay={() => {
-                        void handleReplay([target.id]);
-                      }}
-                      target={target}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTableShell
+              containerClassName="bg-background/60"
+              minWidthClassName="min-w-[36rem]"
+            >
+              <thead>
+                <tr className="border-b border-border/70 text-left text-muted-foreground">
+                  <DataTableHeadCell className="text-left font-medium normal-case tracking-normal">
+                    Target
+                  </DataTableHeadCell>
+                  <DataTableHeadCell className="text-left font-medium normal-case tracking-normal">
+                    Endpoint URL
+                  </DataTableHeadCell>
+                  <DataTableHeadCell className="text-right font-medium normal-case tracking-normal">
+                    Action
+                  </DataTableHeadCell>
+                </tr>
+              </thead>
+              <tbody>
+                {eligibleTargets.map((target) => (
+                  <ReplayEventTargetRow
+                    eventId={eventId}
+                    key={target.id}
+                    onReplayCreated={setLatestReplay}
+                    projectId={projectId}
+                    target={target}
+                  />
+                ))}
+              </tbody>
+            </DataTableShell>
             <Button
               className="self-start"
-              disabled={runReplay.isPending}
+              disabled={runReplayAll.isPending}
               onClick={() => {
-                void handleReplay(eligibleTargets.map((target) => target.id));
+                void handleReplayAll();
               }}
               size="sm"
               type="button"
             >
-              {isReplayPendingForTargets(eligibleTargets)
-                ? "Replaying..."
-                : allTargetsLabel}
+              {runReplayAll.isPending ? "Replaying..." : allTargetsLabel}
             </Button>
-            <MutationError>{runReplay.error?.message}</MutationError>
-            {runReplay.data ? (
+            {runReplayAll.error?.message ? (
+              <FormErrorMessage>{runReplayAll.error.message}</FormErrorMessage>
+            ) : null}
+            {latestReplay ? (
               <p className="text-sm text-muted-foreground">
-                Replay started at {runReplay.data.replayedAt.toLocaleString()}{" "}
-                for {runReplay.data.targetCount} target
-                {runReplay.data.targetCount === 1 ? "" : "s"}.
+                Replay started at {latestReplay.replayedAt.toLocaleString()} for{" "}
+                {latestReplay.targetCount} target
+                {latestReplay.targetCount === 1 ? "" : "s"}.
               </p>
             ) : null}
           </>

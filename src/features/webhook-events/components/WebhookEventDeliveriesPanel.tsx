@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { DataTableShell } from "@/components/ui/data-table-shell/data-table-shell";
 import {
   type WebhookEventDelivery,
   WebhookEventDeliveryRow,
@@ -31,29 +32,27 @@ export const WebhookEventDeliveriesPanel = ({
       No enabled forwarding targets were configured for this event.
     </div>
   ) : (
-    <div className="overflow-x-auto rounded-md border border-border/70 bg-background/30">
-      <table className="w-full min-w-[56rem] border-collapse text-sm">
-        <thead>
-          <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <th className="px-3 py-2 font-medium">Status</th>
-            <th className="px-3 py-2 font-medium">Target</th>
-            <th className="px-3 py-2 font-medium">Origin</th>
-            <th className="px-3 py-2 font-medium">Response</th>
-            <th className="px-3 py-2 font-medium">Attempts</th>
-            <th className="px-3 py-2 font-medium text-right">Details</th>
-          </tr>
-        </thead>
-        <tbody>
-          {deliveries.map((delivery) => (
-            <WebhookEventDeliveryRow
-              delivery={delivery}
-              isExpanded={expandedDeliveryIds.includes(delivery.id)}
-              key={delivery.id}
-              onToggle={() => toggleDelivery(delivery.id)}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTableShell minWidthClassName="min-w-[56rem]">
+      <thead>
+        <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+          <th className="px-3 py-2 font-medium">Status</th>
+          <th className="px-3 py-2 font-medium">Target</th>
+          <th className="px-3 py-2 font-medium">Origin</th>
+          <th className="px-3 py-2 font-medium">Response</th>
+          <th className="px-3 py-2 font-medium">Attempts</th>
+          <th className="px-3 py-2 font-medium text-right">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {deliveries.map((delivery) => (
+          <WebhookEventDeliveryRow
+            delivery={delivery}
+            isExpanded={expandedDeliveryIds.includes(delivery.id)}
+            key={delivery.id}
+            onToggle={() => toggleDelivery(delivery.id)}
+          />
+        ))}
+      </tbody>
+    </DataTableShell>
   );
 };

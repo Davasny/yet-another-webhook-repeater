@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { FormErrorMessage } from "@/components/ui/form-error-message/form-error-message";
 import { authClient } from "@/features/auth/lib/auth-client";
 
 type GitHubLoginButtonProps = {
@@ -50,9 +51,7 @@ export const GitHubLoginButton = ({ redirectTo }: GitHubLoginButtonProps) => {
         </svg>
         {isSubmitting ? "Redirecting to GitHub..." : "Login with GitHub"}
       </Button>
-      {error ? (
-        <p className="text-sm font-medium text-destructive">{error}</p>
-      ) : null}
+      {error ? <FormErrorMessage>{error}</FormErrorMessage> : null}
     </div>
   );
 };

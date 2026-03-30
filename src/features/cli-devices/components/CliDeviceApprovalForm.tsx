@@ -20,6 +20,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { FormErrorMessage } from "@/components/ui/form-error-message/form-error-message";
 import {
   Select,
   SelectContent,
@@ -144,9 +145,7 @@ export const CliDeviceApprovalForm = ({
                 </FormItem>
               )}
             />
-            {error ? (
-              <p className="text-sm font-medium text-destructive">{error}</p>
-            ) : null}
+            {error ? <FormErrorMessage>{error}</FormErrorMessage> : null}
             <Button disabled={isSubmitting} type="submit">
               {isSubmitting ? "Authorizing..." : "Authorize device"}
             </Button>

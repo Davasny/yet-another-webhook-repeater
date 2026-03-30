@@ -12,6 +12,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { InfoTile } from "@/components/ui/info-tile/info-tile";
+import { InfoTileLabel } from "@/components/ui/info-tile/info-tile-label";
+import { InfoTileValue } from "@/components/ui/info-tile/info-tile-value";
 import { RealtimeStatusPill } from "@/features/realtime/components/RealtimeStatusPill";
 import { useProjectRealtimeStream } from "@/features/realtime/hooks/use-project-realtime-stream";
 import { ReplayEventPanel } from "@/features/replay/components/ReplayEventPanel";
@@ -143,30 +146,28 @@ export const WebhookEventDetail = ({
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
-              Content type
-              <p className="mt-2 text-foreground">
+            <InfoTile className="bg-background/50">
+              <InfoTileLabel>Content type</InfoTileLabel>
+              <InfoTileValue>
                 {event.data.contentType ?? "unknown content type"}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
-              Body size
-              <p className="mt-2 text-foreground">
-                {event.data.bodySizeBytes} bytes
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
-              User agent
-              <p className="mt-2 text-foreground">
+              </InfoTileValue>
+            </InfoTile>
+            <InfoTile className="bg-background/50">
+              <InfoTileLabel>Body size</InfoTileLabel>
+              <InfoTileValue>{event.data.bodySizeBytes} bytes</InfoTileValue>
+            </InfoTile>
+            <InfoTile className="bg-background/50">
+              <InfoTileLabel>User agent</InfoTileLabel>
+              <InfoTileValue>
                 {event.data.userAgent ?? "unknown user agent"}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-background/50 p-4 text-sm text-muted-foreground">
-              Source IP
-              <p className="mt-2 text-foreground">
+              </InfoTileValue>
+            </InfoTile>
+            <InfoTile className="bg-background/50">
+              <InfoTileLabel>Source IP</InfoTileLabel>
+              <InfoTileValue>
                 {event.data.sourceIp ?? "unknown source ip"}
-              </p>
-            </div>
+              </InfoTileValue>
+            </InfoTile>
           </div>
         </CardContent>
       </Card>

@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { FormErrorMessage } from "@/components/ui/form-error-message/form-error-message";
 import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
 
 export const OrganizationSwitcher = () => {
@@ -80,9 +81,9 @@ export const OrganizationSwitcher = () => {
           );
         })}
         {setCurrentOrganization.error ? (
-          <p className="text-sm font-medium text-destructive">
+          <FormErrorMessage>
             {setCurrentOrganization.error.message}
-          </p>
+          </FormErrorMessage>
         ) : null}
       </CardContent>
     </Card>

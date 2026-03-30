@@ -10,6 +10,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { InfoTile } from "@/components/ui/info-tile/info-tile";
+import { InfoTileLabel } from "@/components/ui/info-tile/info-tile-label";
+import { InfoTileValue } from "@/components/ui/info-tile/info-tile-value";
 import { CreateOrganizationForm } from "@/features/organizations/components/CreateOrganizationForm";
 import { OrganizationSwitcher } from "@/features/organizations/components/OrganizationSwitcher";
 import { useTRPC } from "@/lib/trpc/TrpcReactProvider";
@@ -36,30 +39,24 @@ export const OrganizationDashboard = () => {
         <CardContent>
           {currentOrganization.data?.organization ? (
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-border/70 bg-background/40 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                  Name
-                </p>
-                <p className="mt-2 font-display text-2xl font-medium tracking-tight">
+              <InfoTile>
+                <InfoTileLabel>Name</InfoTileLabel>
+                <InfoTileValue className="font-display text-2xl font-medium tracking-tight">
                   {currentOrganization.data.organization.name}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border/70 bg-background/40 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                  Slug
-                </p>
-                <p className="mt-2 text-sm text-foreground">
+                </InfoTileValue>
+              </InfoTile>
+              <InfoTile>
+                <InfoTileLabel>Slug</InfoTileLabel>
+                <InfoTileValue>
                   {currentOrganization.data.organization.slug}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border/70 bg-background/40 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                  Role
-                </p>
-                <p className="mt-2 text-sm capitalize text-foreground">
+                </InfoTileValue>
+              </InfoTile>
+              <InfoTile>
+                <InfoTileLabel>Role</InfoTileLabel>
+                <InfoTileValue className="capitalize">
                   {currentOrganization.data.membership?.role}
-                </p>
-              </div>
+                </InfoTileValue>
+              </InfoTile>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
